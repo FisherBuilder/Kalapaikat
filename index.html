@@ -2,7 +2,7 @@
 <html lang="fi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Kalapaikka-arvio</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -680,6 +680,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
 @media (prefers-color-scheme:dark){:root{--bg:#0f1513;--panel:#18211e;--ink:#e6efec;--muted:#93a6a0;--line:#2b3834;--acc:#46c2a2;--acc2:#1d3a33;--warn:#e0a24a;--bad:#e07070}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+/* Mobiili: ei sivun zoomausta. iOS zoomaa syötekenttään, jonka fontti on alle 16 px; pan-x pan-y estää nipistys- ja kaksoisnapautuszoomin (kartta zoomaa omalla käsittelyllään). */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
+input,select,textarea{font-size:16px!important}
+.sheet-body select,.sheet-body input:not([type=checkbox]):not([type=radio]):not([type=range]),.sheet-body textarea{max-width:100%}
+.sheet-body input[type=file]{width:100%;font-size:14px!important}
+.sheet-body label{max-width:100%;overflow-wrap:anywhere}
 #app{display:flex;flex-direction:column;height:100%}
 header{display:flex;gap:6px;align-items:center;padding:6px 8px;padding-top:calc(6px + env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line)}
 header select{flex:1 1 0;min-width:0}
@@ -689,6 +696,8 @@ header #btnClarityInfo{flex:none;width:34px;padding:7px 0;font-weight:700}
 .wswatch{flex:none;width:46px;height:46px;border-radius:8px;border:1px solid rgba(0,0,0,.2)}
 .sugg{background:var(--acc2);border-radius:10px;padding:8px 10px;margin:8px 0}
 header #btnAnalyze{flex:none}
+/* Kapea puhelin: valikoiden teksti mahtuu näkyviin, kun oma nuoli ja pienemmät painikkeet säästävät tilaa. */
+@media (max-width:380px){header{gap:4px;padding-left:6px;padding-right:6px}header select{-webkit-appearance:none;appearance:none;padding:7px 14px 7px 5px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23889' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 4px center;background-size:9px 6px}header #btnLocate{width:34px}header #btnClarityInfo{width:30px}header #btnAnalyze{padding:7px 6px;font-size:14px}header #species{flex-grow:1.03}}
 header h1{font-size:16px;margin:0 6px 0 2px;white-space:nowrap}
 select,input,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
 button{cursor:pointer}
@@ -781,6 +790,13 @@ input[type=range]{width:100%;padding:0}
 .swrow{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0}
 .sw{display:inline-flex;align-items:center;gap:6px;font-size:13px}
 .lk{border-top:1px solid var(--line);margin-top:10px}
+.lthumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.lthumbs figure{margin:0;padding:4px 2px 2px;background:#eef3f6;border-radius:8px;text-align:center}
+.lthumbs svg{display:block;width:100%;height:auto}
+.lthumbs figcaption{font-size:11px;line-height:1.2;color:#334}
+.lpick{margin:6px 0 0 18px;padding:0}.lpick li{margin:2px 0}
+.lsrc{margin:4px 0 0 16px;padding:0}.lsrc li{margin:4px 0}
+.kv span{min-width:0;overflow-wrap:anywhere}
 .lf-me{width:22px;height:22px;border-radius:50%;background:#1e88e5;border:3px solid #fff;box-shadow:0 0 0 6px rgba(30,136,229,.25),0 0 4px rgba(0,0,0,.5)}
 #btnLocate{font-size:18px;line-height:1}
 #btnLocate.on{background:#1e88e5;border-color:#1e88e5}
@@ -796,7 +812,7 @@ input[type=range]{width:100%;padding:0}
     <option value="taimen">Taimen</option><option value="siika">Siika</option><option value="muikku">Muikku</option>
   </select>
   <select id="clarity" aria-label="Veden väri">
-    <option value="kirkas">Kirkas vesi</option><option value="humus" selected>Humus</option><option value="samea">Samea</option>
+    <option value="kirkas">Kirkas</option><option value="humus" selected>Humus</option><option value="samea">Samea</option>
   </select>
   <button id="btnClarityInfo" type="button" aria-label="Ohje vesityypin valintaan">ⓘ</button>
   <button id="btnLocate" aria-label="Paikanna">📍</button>
@@ -880,6 +896,9 @@ input[type=range]{width:100%;padding:0}
         <select id="fishMode"><option value="vene">veneestä (koko vesialue)</option><option value="ranta">rannalta (heittomatkan päähän rannasta)</option></select>
         <label class="small" for="castDist" style="margin-left:6px">heittomatka, m</label> <input id="castDist" type="number" min="5" max="150" step="5" value="40" style="width:60px">
         <div class="small">Rannalta-tilassa värjätään vain ruudut, joiden keskipiste on heittomatkan päässä rannasta. Oletus 40 m on arvio; säädä oman heittosi mukaan. Saarten rannat lasketaan mukaan, joten tarkista, että ranta on saavutettavissa, ja kunnioita kotirauhaa.</div></div>
+      <div class="row"><label><input type="checkbox" id="prefetch" checked> Esihae vesialueet ja syvyysaineisto, kun kartta pysähtyy</label>
+        <div class="small">Kun karttaa ei ole liikutettu 2,5 sekuntiin ja zoomaustaso on vähintään 13, sovellus hakee näkymän aineistot valmiiksi laitteen välimuistiin, jolloin Analysoi-painallus valmistuu nopeasti. Käyttää mobiilidataa; ei toimi, jos laitteessa on datansäästö päällä.</div>
+        <div class="small" id="pfInfo"></div></div>
       <div class="row"><label class="small" for="areaPad">Analyysialueen koko</label>
         <select id="areaPad"><option value="0">näkymä</option><option value="0.3" selected>näkymä + 30 % (oletus)</option><option value="0.6">näkymä + 60 % (hitaampi)</option></select></div>
       <div class="row"><label class="small" for="species2">Vertailulaji kartalle (kirjaimet A–E)</label>
@@ -966,6 +985,10 @@ async function fetchText(url, timeoutMs=30000){
 
 /* ---------- kartta ---------- */
 const map = L.map("map", {zoomControl:true}).setView([61.50, 23.76], 12);
+/* Mobiili: karttaikkunat mahtuvat kapeaankin näyttöön, ja iOS:n nipistyszoomi estetään kartan ulkopuolella (Safari ohittaa maximum-scale-asetuksen). */
+L.Popup.prototype.options.maxWidth = Math.max(180, Math.min(300, innerWidth-90)); L.Popup.prototype.options.autoPanPadding = L.point(10,10);
+addEventListener("resize", ()=>{ L.Popup.prototype.options.maxWidth = Math.max(180, Math.min(300, innerWidth-90)); });
+for (const ev of ["gesturestart","gesturechange"]) document.addEventListener(ev, e=>{ if (!(e.target && e.target.closest && e.target.closest("#map"))) e.preventDefault(); }, {passive:false});
 // Tasojärjestys: taustakartta < analyysin värikartta < syvyyskäyrät < merkit. Näin syvyyskäyrät näkyvät aina arvion päällä.
 map.createPane("scorePane").style.zIndex = 410;
 map.createPane("depthPane").style.zIndex = 420;
@@ -1216,10 +1239,10 @@ $("btnLocate").onclick = () => {
 /* ---------- asetukset ---------- */
 ["mmlKey","trafWfs","trafType","trafWms","clarity","species","areaPad","species2","keelOff","fishMode","castDist"].forEach(id=>{ const v=store.get("kp_"+id); if(v!==null) $(id).value=v; });
 if ($("trafWfs").value.trim()==="https://julkinen.traficom.fi/inspirepalvelu/avoin/wfs") $("trafWfs").value="https://julkinen.traficom.fi/inspirepalvelu/rajoitettu/wfs";
-["useSykeDepth","useMmlDepth","useTrafDepth","releaseSafe","useEmodnet","useVelmu","showSumChip"].forEach(id=>{ const v=store.get("kp_"+id); if(v!==null) $(id).checked = v==="1"; });
+["useSykeDepth","useMmlDepth","useTrafDepth","releaseSafe","useEmodnet","useVelmu","showSumChip","prefetch"].forEach(id=>{ const v=store.get("kp_"+id); if(v!==null) $(id).checked = v==="1"; });
 function saveSettings(){
   ["mmlKey","trafWfs","trafType","trafWms","clarity","species","areaPad","species2","keelOff","fishMode","castDist"].forEach(id=>store.set("kp_"+id, $(id).value));
-  ["useSykeDepth","useMmlDepth","useTrafDepth","releaseSafe","useEmodnet","useVelmu","showSumChip"].forEach(id=>store.set("kp_"+id, $(id).checked?"1":"0"));
+  ["useSykeDepth","useMmlDepth","useTrafDepth","releaseSafe","useEmodnet","useVelmu","showSumChip","prefetch"].forEach(id=>store.set("kp_"+id, $(id).checked?"1":"0"));
 }
 $("btnSave").onclick = () => { saveSettings(); setupMml(); toast("Asetukset tallennettu."+($("mmlKey").value.trim()?" MML-maastokartan voi valita oikean yläkulman tasovalikosta.":""), 5000); };
 /* alapaneelit */
@@ -1941,6 +1964,26 @@ function suitHtml(sp){
 }
 
 /* ---------- viehesuositus ---------- */
+/* Merkinnät: [t] = tutkimus, [k] = kalastusoppaan kokemustieto, [a] = sovelluksen arvio. Lähteet ovat taulukossa LURE_SRC,
+   ja viehekuvien ikkuna listaa ne, joihin kulloinenkin suositus perustuu. Päivitetty 26.11.2026. */
+const LURE_SRC = {
+  nieman:{m:"t", txt:"Nieman ym. 2020, J. Great Lakes Res. 46:589–596. Walleye (kuhan pohjoisamerikkalainen sukulaislaji), Erie-järvi. Saaliskalojen vieheissä korostui kirkkaassa vedessä valkoinen, savi- ja lietesameassa keltainen ja kulta sekä leväsameassa musta. Aineistona 66 saaliskalan viehekuvaa, joten tulos kuvaa saaliiden vieheitä eikä pyyntitehoa.", url:"https://repository.library.noaa.gov/view/noaa/37441"},
+  jokela:{m:"t", txt:"Jokela-Määttä ym. 2019, J. Fish Biol. 95:200–213. Ruskeassa Tuusulanjärvessä valo läpäisi vettä parhaiten noin 630 nm:n aallonpituudella (oranssinpunainen) ja kirkkaassa Vesijärvessä noin 570 nm:n aallonpituudella (kellanvihreä). Kuhan, hauen, ahvenen ja särjen näköaistinsolut olivat samanlaiset molemmissa järvissä.", url:"https://lup.lub.lu.se/record/c0cfd14b-b66e-4386-99a6-9b5678abf243"},
+  gaeta:{m:"t", txt:"Gaeta ym. 2018, PLoS ONE 13:e0194092. Seitsemän petokalalajin aineistossa (mukana hauki) syödyn saaliskalan pituus oli mediaaniltaan 10–20 % ja enimmillään 32–46 % petokalan pituudesta.", url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC5854328"},
+  arl08:{m:"t", txt:"Arlinghaus ym. 2008, N. Am. J. Fish. Manage. 28:123–134. Alle 75 mm:n syötit tarttuivat hauen kiduksiin useammin ja yläleukaan harvemmin kuin suuremmat.", url:"https://research.qubs.ca/projects/size-selectivity-injury-handling-time-and-determinants-of-initial-hooking-mortality-in-recreational-angling-for-northern-pike-the-influence-of-type-and-size-of-bait"},
+  bursell:{m:"t", txt:"Bursell & Arlinghaus 2018, PeerJ 6:e4744. Itämeren hauki, vieheet 17 ± 3 cm. Vapautusrigillä (kolmihaarakoukut 4–5 kokoa pienemmät, koot 6–4, ja lisäpaino vatsaan) kala saatiin ylös 85 %:ssa tärpeistä ja tavallisella rigillä 45 %:ssa. Ilman näkyviä koukkuhaavoja oli vapautusrigillä 84 % ja tavallisella 17 % kaloista. Havaintoaineisto neljältä kalastajalta, ei koeasetelma.", url:"https://peerj.com/articles/4744"},
+  lappa:{m:"t", txt:"Lappalainen, Olin & Vinni 2006, Ann. Zool. Fennici 43:35–44. Hiidenveden kuhat söivät saatavilla olevista poikasista pienimpiä, heinäkuussa 2,5–3,5 cm:n ja syyskuussa 6,5–8,6 cm:n kokoisia.", url:"https://www.annzool.net/PDF/anzf43/anzf43-035.pdf"},
+  moraga:{m:"t", txt:"Moraga ym. 2015, Fish. Res. 172:1–6. Isobassin kalastuksessa kuuden vieheen värin välillä ei ollut tilastollisesti merkitsevää eroa saaliissa (p = 0,096). Väri on siis toissijainen paikkaan, syvyyteen ja uittoon nähden.", url:"https://pearl.plymouth.ac.uk/bitstream/10026.1/11441/1/1-s2.0-S0165783615001903-main.pdf"},
+  jaeger:{m:"k", txt:"Jaeger 28.3.2025, ahvenen kalastus vuodenajoittain. Keväällä luonnonväriset kumit ja lipat hitaasti pohjan lähellä, kesällä dropshot, carolina, jigi, välivedessä pieni vaappu sekä aamun ja illan pintavieheet, syksyllä chatterbait, melapyrstökumit ja twitch-vieheet kivikoiden ja kasvillisuuden reunoilla, talvella dropshot ja mato hyvin hitaasti.", url:"https://fr.jaeger-fishing.com/en/blogs/blog/barschfishing-by-season"},
+  motoS:{m:"k", txt:"Motonet 28.8.2026, suurhauen kalastus syksyllä. Isot kumikalat, jigit ja jerkit, viilenevässä vedessä hidas uitto tauoin, syvemmät penkat (esimerkkinä 6–8 m) ja uintisyvyyden vaihtelu pinnasta pohjaan.", url:"https://www.motonet.fi/artikkelit/syyshauki"},
+  motoV:{m:"k", txt:"Motonet 28.8.2025, laituri- ja rantakalastus. Hauki väijyy kaislikon päissä, ja vieheen hyvä kulkusyvyys rannan lähellä on 1,5–2,5 m. Jos kala seuraa mutta ei iske, vaihda väriä tai kokoa.", url:"https://www.motonet.fi/artikkelit/viehekalastus"},
+  talous:{m:"k", txt:"Taloustaito 19.6.2025. Kuha on aktiivisin kaksi tuntia auringonnousun jälkeen ja erityisesti kaksi tuntia ennen auringonlaskua. Kirkkaassa vedessä luonnonvärit, sameassa fluoresoiva keltainen, oranssi, punainen tai vihreä. Ahvenelle mato-onki tai heitto-onki.", url:"https://www.taloustaito.fi/vapaalla/2025/kesalomalla-kalaa-koukkuun--ongi-virveloi-tai-uistele/"},
+  varuste:{m:"k", txt:"Varuste.net 30.7.2018, jigaus. Pari kelan kierrosta ja vajotus pohjaan, syvänteet, penkat, salmet ja karikot, lämpimällä vedellä lämpökerroksen alapuolella. Hauen varalta metrin fluorohiiliperuke.", url:"https://varuste.net/no/a36/jigaus-on-heittokalastusta-parhaimmillaan"},
+  mtv:{m:"k", txt:"MTV Uutiset (noin 2020), kevään siianonginta merenrannalla. Liukuva paino ja mato, pitkä heitto rannasta ja vapa pystyyn tuettuna. Kausi kestää pari viikkoa jäiden lähdön jälkeen, ja kesällä siika siirtyy syvempään viileään veteen.", url:"https://www.mtvuutiset.fi/artikkeli/kevat-toi-kireat-kelaonget-rannoille-avovesikauden-kalastus-paasi-vauhtiin-siian-onginnalla-ei-kalastuksessa-tarkeinta-ole-saalis/7784076"},
+  kainuu:{m:"k", txt:"Kalalla Kainuussa (noin 2018), järvitaimenen iltaperhot. Keskikesällä vesiperhosen kotelo pintakalvon alla, päivällä kuivaperho ja yöllä iso streameri, kun isot taimenet nousevat koskiin syömään.", url:"https://kalallakainuussa.fi/story/dependable-flies-for-evening-fishing/"},
+  metsa:{m:"k", txt:"Metsähallitus, Kalalle nyt -opas. Siika on tyypillinen pilkkisaalis. Onkiminen ja pilkkiminen eivät ole sallittuja lohi- ja siikapitoisten vesistöjen koski- ja virtapaikoissa.", url:"https://julkaisut.metsa.fi/assets/pdf/lp/Muut/air-kalallenytfin.pdf"},
+  prisma:{m:"k", txt:"Prisma, pilkkimisen opas. Tasapainopilkki aktiiviseen pilkintään, pystypilkki syötin kanssa ja mormyska kärpäsentoukalla pienemmälle ahvenelle.", url:"https://www.prisma.fi/artikkelit/pilkkiminen"}
+};
 /* Jigirigin valinta ja paino. Painotaulukko: jigipää syvyyden mukaan (Ruthless Fishing, asiantuntija);
    kylmässä vedessä kevyempi (noin 1 g/m), lämpimässä ja virrassa raskaampi (noin 2 g/m) (Eumer). */
 function jigWeight(depth, T){
@@ -1968,84 +2011,163 @@ function rigAdvice(sp, c, prof, ice){
   } else return null;
   return {rigs, txt, weight:w};
 }
+/* Sameuden laji (arvio [a]): kovan tuulen jälkeen ja keväällä tai syksyllä savi tai liete, kesä–syyskuussa levä. */
+function turbKind(c){
+  let wmax = 0; if (wx) for (let i=Math.max(0,wx.nowIdx-24); i<=wx.nowIdx; i++) wmax = Math.max(wmax, wx.wind[i]||0);
+  if (wmax>=8) return {k:"liete", why:`tuuli oli vuorokauden aikana ${fmt(wmax,0)} m/s`};
+  if (c.month>=6 && c.month<=9) return {k:"levä", why:"kesä–syyskuussa samennus on usein levää"};
+  return {k:"liete", why:"keväällä ja syksyllä samennus on usein savea tai lietettä"};
+}
+/* Väri vesityypin, valon ja syvyyden mukaan. */
+function lureColours(clarity, c, lowLight, bright, deep){
+  let col, cols, why; const src = ["moraga"];
+  if (clarity==="kirkas"){
+    if (lowLight){ col = "valkoinen tai hopea, hämärässä musta siluetti"; cols = ["valkoinen","hopea","musta"]; }
+    else if (bright){ col = "luonnonvärit (särki, ahven), läpikuultava tai hopea"; cols = ["sarki","ahven","lapikuultava","hopea"]; }
+    else { col = "hopea, sininen–hopea, valkoinen tai luonnonväri"; cols = ["hopea","sininenhopea","valkoinen","sarki"]; }
+    why = "Kirkkaassa vedessä kala näkee vieheen tarkasti, joten luonnolliset ja hillityt värit toimivat valoisalla [k]. Walleyella kirkkaan veden saaliskalojen vieheissä korostui valkoinen [t]. Hämärässä tumma siluetti erottuu vaaleaa pintaa vasten [a].";
+    src.push("nieman","talous");
+    if (deep && !lowLight){ col += "; syvällä (yli 8 m) fluoresoiva tai UV-väri"; cols.push("uv"); why += " Kirkkaassa vedessä sininen valo ulottuu syvimmälle, ja fluoresoiva väri erottuu siinä [a]."; }
+  } else if (clarity==="humus"){
+    if (lowLight){ col = "kirkas oranssi, firetiger tai chartreuse, hämärässä myös musta"; cols = ["oranssi","firetiger","chartreuse","musta"]; }
+    else if (bright){ col = "kulta, kupari, punainen tai ruskea–oranssi"; cols = ["kulta","kupari","punainen","ruskeaoranssi"]; }
+    else { col = "kulta, kupari, oranssi tai firetiger"; cols = ["kulta","kupari","oranssi","firetiger"]; }
+    why = "Ruskeassa järvessä valo läpäisee vettä parhaiten oranssinpunaisella aallonpituudella, noin 630 nm, kun kirkkaassa vedessä huippu on noin 570 nm [t]. Siksi oranssi, kulta, kupari ja punainen erottuvat pisimmälle, kun taas sininen ja UV vaimenevat nopeasti.";
+    src.push("jokela","talous");
+    if (deep){ col += "; syvällä (yli 8 m) valoa on vähän, joten tumma siluetti tai kirkas oranssi"; if (!cols.includes("musta")) cols.push("musta"); why += " UV-väreistä ei ole humusvedessä syvällä hyötyä [a]."; }
+  } else {
+    const tk = turbKind(c);
+    if (tk.k==="levä"){ col = lowLight ? "musta, glow tai chartreuse" : "musta tai tumma, chartreuse, valkoinen"; cols = lowLight ? ["musta","glow","chartreuse"] : ["musta","chartreuse","valkoinen"]; }
+    else { col = lowLight ? "musta, glow tai keltainen" : "keltainen, kulta, fluo-oranssi tai chartreuse"; cols = lowLight ? ["musta","glow","keltainen"] : ["keltainen","kulta","fluooranssi","chartreuse"]; }
+    col += ` (${tk.k==="levä"?"leväsamea":"savi- tai lietesamea"}, arvio)`;
+    why = `Sameuden laji vaikuttaa väriin. Walleyen saaliskalojen vieheissä korostui leväsameassa vedessä musta ja savi- tai lietesameassa keltainen ja kulta [t]. Sovellus arvioi, että nyt on kyse ${tk.k==="levä"?"levästä":"savesta tai lietteestä"}, koska ${tk.why} [a]. Sameassa vedessä näkyvyys on lyhyt, joten värinä ja ääni auttavat kalaa löytämään vieheen [a].`;
+    src.push("nieman","talous");
+  }
+  why += " Tutkimuksissa värin merkitys on ollut pienempi kuin paikan, syvyyden ja uiton [t].";
+  return {col, cols, why, src};
+}
+/* Omat saaliit: mediaanipituudesta saaliskalan kokoa vastaava viehe (10–20 % petokalan pituudesta, Gaeta ym. 2018),
+   hauelle vähintään 7,5 cm (Arlinghaus ym. 2008). Lisäksi eniten saaliita tuottaneet vieheet. */
+function ownLureStats(sp){
+  let cs = []; try { cs = (catches||[]).filter(x=>x.sp===sp && !x.blank); } catch(e){ return null; }
+  const lens = cs.map(x=>x.len).filter(v=>v>0).sort((a,b)=>a-b);
+  let size = null;
+  if (lens.length>=3 && ["hauki","ahven","kuha","taimen"].includes(sp)){
+    const n = lens.length, med = n%2 ? lens[(n-1)/2] : (lens[n/2-1]+lens[n/2])/2;
+    let lo = med*0.10, hi = med*0.20; if (sp==="hauki"){ lo = Math.max(lo, 7.5); hi = Math.max(hi, lo); }
+    size = {n, med, lo, hi};
+  }
+  const cnt = {}; cs.forEach(x=>{ const k = (x.lure||"").trim().toLowerCase(); if (k) cnt[k] = (cnt[k]||0)+1; });
+  const top = Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  return (size || top.length) ? {size, top, n:cs.length} : null;
+}
 function lureAdvice(sp, c, clarity, prof){
   if (!c) return "–";
-  const T = c.water, lowLight = c.sun<5 || c.cloud>80, bright = c.sun>20 && c.cloud<40;
-  const ice = !!c.ice || (T!=null && T<1.5 && (c.month>=12 || c.month<=4));
-  const deep = prof && prof.dmax>8;
-  let type, size, speed, tech, kinds;
-  const cold = T<8, warm = T>=18;
-  speed = T<6 ? "hyvin hidas, pitkät tauot" : T<12 ? "hidas–keskinopea" : "keskinopea–nopea, tempoa vaihdellen";
+  const T = c.water, m = c.month, lowLight = c.sun<5 || c.cloud>80, bright = c.sun>20 && c.cloud<40;
+  const ice = !!c.ice || (T!=null && T<1.5 && (m>=12 || m<=4));
+  const deep = !!(prof && prof.dmax>8), sea = !!(grid && grid.isSea);
+  const cold = T<8, warm = T>=18, autumn = m>=9 && m<=11, spring = m>=3 && m<=6;
+  const picks = [], src = new Set();
+  const add = (k, how, s) => { if (!picks.some(p=>p.k===k)) picks.push({k, how}); if (s) s.split(",").forEach(x=>src.add(x)); };
+  let size, tech, extra = [];
+  let speed = T<6 ? "hyvin hidas, pitkät tauot" : T<12 ? "hidas–keskinopea, taukoja" : "keskinopea–nopea, tempoa vaihdellen";
   if (ice){
-    type = {hauki:"syöttikala tai iso tasapainopilkki", ahven:"pieni pilkki, tasapainopilkki tai mormyska", kuha:"tasapainopilkki, jigi pystysuoraan", taimen:"pieni lusikkapilkki pinnan läheltä", siika:"mormyska tai siikapilkki", muikku:"pieni volframimormyska ja puolikas kärpäsentoukka lähes pohjasta"}[sp];
-    kinds = {hauki:["tasapainopilkki"], ahven:["pilkki","tasapainopilkki","mormyska"], kuha:["tasapainopilkki","jigi"], taimen:["pilkki"], siika:["mormyska","pilkki"], muikku:["mormyska"]}[sp];
-    size="pieni–keskikokoinen"; tech="pilkintä, hiljainen nostelu ja pitkät paikallaanolot";
     const ph = c.icePhase || "keskitalvi";
-    tech += {alkutalvi:"; ensijäillä kalat ovat matalassa ja ottavat vilkkaasti, kairaa reikäsarja matalikon reunaa pitkin",
-             keskitalvi:"; keskitalvella pienennä pilkkiä ja hidasta liikettä, pidä pilkki 10–30 cm pohjasta ja vaihda reikää 15 minuutin välein",
-             kevättalvi:"; kevätjäillä kalat nousevat matalaan ja ottavat päivällä, kokeile myös välivettä ja sulavesien lähistöä"}[ph];
-    if (sp==="ahven" && deep) tech += "; yli 8 m syvyydessä raskaampi pilkki tai mormyska (3–7 g), ettei lasku kestä";
-    if (sp==="kuha") tech += "; kuhalle hämärän tunnit, pilkki pohjan tuntumaan syvänteen reunalle; yli 10 m syvyydestä nostettu kuha saa usein painevamman";
+    if (sp==="hauki"){ add("tasapainopilkki","iso tasapainopilkki rauhallisin nostoin"); }
+    else if (sp==="ahven"){ add("pilkki","pieni pilkki pystysuoraan","prisma"); add("tasapainopilkki","tasapainopilkki aktiiviseen kalaan","prisma"); add("mormyska","mormyska ja kärpäsentoukka passiiviselle tai pienelle ahvenelle","prisma"); }
+    else if (sp==="kuha"){ add("tasapainopilkki","tasapainopilkki pohjan tuntumaan syvänteen reunalle"); add("jigi","jigi pystysuoraan"); }
+    else if (sp==="taimen"){ add("pilkki","pieni lusikkapilkki pinnan läheltä"); }
+    else if (sp==="siika"){ add("mormyska","mormyska tai siikapilkki hiljaa pohjan lähellä","metsa"); add("pilkki","siikapilkki","metsa"); }
+    else { add("mormyska","pieni volframimormyska ja puolikas kärpäsentoukka lähes pohjasta"); }
+    size = "pieni–keskikokoinen"; speed = "hiljainen nostelu ja pitkät paikallaanolot";
+    tech = {alkutalvi:"ensijäillä kalat ovat matalassa ja ottavat vilkkaasti, kairaa reikäsarja matalikon reunaa pitkin",
+            keskitalvi:"keskitalvella pienennä pilkkiä ja hidasta liikettä, pidä pilkki 10–30 cm pohjasta ja vaihda reikää 15 minuutin välein",
+            kevättalvi:"kevätjäillä kalat nousevat matalaan ja ottavat päivällä, kokeile myös välivettä ja sulavesien lähistöä"}[ph] + " [a]";
+    if (sp==="ahven" && deep) tech += "; yli 8 m syvyydessä raskaampi pilkki tai mormyska (3–7 g), ettei lasku kestä [a]";
+    if (sp==="kuha") tech += "; kuhalle hämärän tunnit ja pohjan tuntuma syvänteen reunalla; yli 10 m syvyydestä nostettu kuha saa usein painevamman [a]";
   } else switch(sp){
     case "hauki":
-      if (cold){ type="suspending-vaappu tai lusikka hitaasti, jigi kantin reunaan"; kinds=["vaappu","lusikka","jigi"]; size="10–15 cm"; }
-      else if (warm){ type=lowLight?"pintauistin tai spinnerbait":"jerkki tai iso jigi kaislikon ja kantin reunaan"; kinds=lowLight?["pintauistin","spinnerbait"]:["jerkki","jigi"]; size="12–20 cm"; }
-      else if (c.month>=9){ type="iso jigi tai jerkki, syvä vaappu kantin reunassa"; kinds=["jigi","jerkki","vaappu"]; size="15–25 cm"; }
-      else { type="lusikka, lippa tai spinnerbait matalikolle"; kinds=["lusikka","lippa","spinnerbait"]; size="10–15 cm"; }
-      tech = "heitto kasvillisuuden reunaan ja kantteihin"; break;
+      if (autumn && T<14){ add("swimbait","iso kumikala penkan ja syvänteen reunaan, hidas uitto tauoin","motoS"); add("jerkki","jerkki nykäisyin ja pitkin tauoin","motoS"); add("jigi","raskas jigi syvemmälle penkalle, uintisyvyyttä vaihdellen","motoS");
+        size = "15–25 cm"; tech = "syksyllä hauki on kaislikon reunan lisäksi syvemmillä penkoilla (esimerkiksi 6–8 m), joten vaihtele uintisyvyyttä pinnasta pohjaan [k]"; }
+      else if (cold){ add("vaappu","suspending-vaappu, joka jää tauolla paikalleen"); add("swimbait","kumikala hitaasti matalan lahden reunassa"); add("lusikka","lusikka hitaasti pohjan tuntumassa");
+        size = "10–15 cm"; tech = spring ? "keväällä matalat lahdet ja kutualueiden reunat; kylmässä vedessä hidas uitto ja pitkät tauot [a]" : "kylmässä vedessä hidas uitto ja pitkät tauot kantin reunassa [a]"; }
+      else if (warm){ if (lowLight){ add("pintauistin","pintauistin tyynellä hämärässä"); add("popperi","popperi kasvillisuuden aukkoihin"); add("spinnerbait","spinnerbait kasvillisuuden yli"); }
+        else { add("jerkki","jerkki kantin ja kaislikon reunaan"); add("swimbait","kumikala kantin reunaan syvempään ja viileämpään veteen"); add("spinnerbait","spinnerbait kasvillisuuden reunaan"); }
+        size = "12–20 cm"; tech = "lämpimällä isot hauet hakeutuvat viileämpään veteen kantin reunoille ja pienemmät jäävät kasvillisuuteen [a]"; }
+      else { add("lusikka","lusikka kaislikon päihin ja matalikolle","motoV"); add("lippa","iso lippa, joka värisee jo hitaassa uitossa","talous"); add("spinnerbait","spinnerbait kasvillisuuden reunaan");
+        size = "10–15 cm"; tech = "kaislikoiden päät ja kasvillisuuden reunat, vieheen kulkusyvyys rannan lähellä noin 1,5–2,5 m. Jos kala seuraa mutta ei iske, vaihda väriä tai kokoa [k]"; src.add("motoV"); }
+      size += " (hauelle vähintään noin 7,5 cm, koska pienemmät tarttuvat useammin kiduksiin [t])"; src.add("arl08");
+      extra.push(["Vapautus", "jos aiot vapauttaa, käytä 4–5 kokoa pienempiä kolmihaarakoukkuja (koot 6–4) ja lisäpainoa vatsaan. Havaintoaineistossa kala saatiin ylös 85 %:ssa tärpeistä (tavallisella 45 %) ja koukkuhaavat vähenivät [t]. Perukkeeksi teräs tai vähintään metrin paksu fluorohiili [k]"]); src.add("bursell"); src.add("varuste");
+      break;
     case "ahven":
-      type = cold ? "pieni jigi tai drop shot pohjan tuntumassa" : warm ? "lippa (koko 2–3), pieni vaappu tai jigi" : "pieni jigi, lippa tai drop shot";
-      kinds = cold ? ["jigi","dropshot"] : warm ? ["lippa","vaappu","jigi"] : ["jigi","lippa","dropshot"];
-      size = "4–7 cm"; tech = "etsi parvi, heitä kivikoiden ja karikoiden reunoille"; break;
-    case "kuha":
-      type = lowLight ? "syvä vaappu uisteluun tai jigi pohjasta" : "jigi pohjan tuntumaan kantin reunassa";
-      kinds = lowLight ? ["vaappu","jigi"] : ["jigi"];
-      size = "8–12 cm"; tech = "pohjakosketus, syvänteen reunat; hämärä ja yö parhaita"; break;
+      if (T<6){ add("dropshot","dropshot ja mato tai pieni kumi hyvin hitaasti syvillä ja suojaisilla paikoilla","jaeger"); add("jigi","kevyt jigi pohjasta pienin nostoin","jaeger"); add("onki","mato-onki, kun kala on passiivinen","talous");
+        tech = "kylmässä vedessä ahven parveutuu syviin ja suojaisiin paikkoihin, ja uitto on hyvin hidas [k]"; }
+      else if (spring && T<12){ add("jigi","luonnonvärinen pieni kumi hitaasti pohjasta pomputellen","jaeger"); add("lippa","pieni lippa hitaasti pohjan lähellä","jaeger"); add("dropshot","dropshot passiivisille kaloille","jaeger");
+        tech = "keväällä hidas uitto pohjan lähellä; kudun aikaan syönti voi hiljetä hetkeksi [k]"; }
+      else if (autumn){ add("swimbait","melapyrstökumi kivikoiden ja kasvillisuuden reunoille","jaeger"); add("chatterbait","pieni chatterbait rannan läheltä","jaeger"); add("jerkki","pieni twitch-viehe nykäisyin","jaeger"); add("jigi","jigi syvemmille parville myöhäissyksyllä","jaeger");
+        tech = "syksyllä kivikot, juurakot ja kasvillisuuden reunat rannan lähellä, myöhemmin parvet syvemmällä [k]"; }
+      else if (warm || T>=15){ if (lowLight) add("popperi","popperi aamulla ja illalla tyynellä","jaeger"); add("dropshot","dropshot parven kohdalla veneen alla","jaeger"); add("vaappu","pieni vaappu välivedessä","jaeger"); add("jigi","jigi ja carolina kanttien reunoilla","jaeger,varuste"); if (!lowLight) add("lippa","lippa koko 2–3 matalikoille");
+        tech = "kesällä parvet kanttien reunoilla ja lämpimällä lämpökerroksen alapuolella; jigaa parilla kelan kierroksella ja vajotuksella [k]"; }
+      else { add("jigi","pieni jigi pohjan tuntumaan","varuste"); add("lippa","pieni lippa kivikoiden reunoille"); add("dropshot","dropshot parven kohdalla"); tech = "etsi parvi; yksi ahven tarkoittaa yleensä useampaa lähistöllä [k]"; src.add("metsa"); }
+      size = "4–7 cm"; if (!picks.some(p=>p.k==="onki")) add("onki","mato-onki tai heitto-onki, kun ahven ei ota vieheeseen","talous");
+      break;
+    case "kuha": {
+      const night = prof && prof.phase && prof.phase.startsWith("yö");
+      if (night){ add("jigi","kevyt jigi matalalla hitaasti"); add("vaappu","matalalla kulkeva vaappu hitaasti"); }
+      else if (lowLight){ add("vaappu","vaappu uisteluun tai heittoon hämärän tunteina","talous"); add("jigi","jigi pohjan tuntumaan kantin reunassa","varuste"); }
+      else { add("jigi","jigi pohjan tuntumaan syvänteen ja kantin reunalle","varuste"); if (warm) add("vaappu","syvä vaappu uisteluun lämpökerroksen alapuolella","varuste"); }
+      if (cold) add("dropshot","dropshot tai pystyjigaus kaikuluotaimella");
+      size = m<=7 ? "6–9 cm" : "8–12 cm"; src.add("lappa");
+      size += m<=7 ? " (alkukesällä kuha syö pieniä poikasia, joten pieni kumi toimii usein isoa paremmin [a])" : " (syksyllä poikaset ovat kasvaneet, ja Hiidenvedellä syödyt kuhanpoikaset olivat syyskuussa 6,5–8,6 cm [t])";
+      tech = "pohjakosketus syvänteiden ja penkkojen reunoilla. Aktiivisin kaksi tuntia auringonnousun jälkeen ja erityisesti kaksi tuntia ennen auringonlaskua [k]"; src.add("talous"); break; }
     case "taimen":
-      type = (T>15) ? "syväuistelu: lusikka tai vaappu syvyydenpitimellä" : "kapea lusikka, lippa tai ohut minnow-vaappu pinnan alla";
-      kinds = (T>15) ? ["lusikka","vaappu"] : ["lusikka","lippa","vaappu"];
-      size = "7–12 cm"; tech = (T>15) ? "uistelu ulapalla lämpökerroksen alapuolella" : "heitto niemenkärjistä, virtapaikoista ja jokisuilta"; break;
+      if (T>15){ add("lusikka","lusikka uisteluun syvyydenpitimellä lämpökerroksen alapuolelle"); add("vaappu","ohut vaappu uisteluun"); add("perho","illalla ja yöllä iso streameri, kun taimen nousee koskiin syömään","kainuu");
+        tech = "uistelu ulapalla lämpökerroksen alapuolella; iltaisin ja öisin taimen nousee virtapaikkoihin [k]"; }
+      else { add("lusikka","kapea lusikka niemenkärjistä ja virtapaikoista"); add("lippa","lippa virtaan ja jokisuihin"); add("vaappu","ohut minnow-vaappu pinnan alla"); if (m>=5 && m<=9) add("perho","vesiperhosen kotelo pintakalvon alla iltaisin","kainuu");
+        tech = "heitto niemenkärjistä, virtapaikoista ja jokisuilta. Virtapaikoissa tarvitaan kalastuslupa [a]"; }
+      size = "7–12 cm"; break;
     case "siika":
-      type = "ei varsinaisesti uistinkala: mormyska, siikapilkki tai siikaperho"; kinds=["mormyska","pilkki"]; size="pieni"; tech="pohjan läheltä hiljainen nostelu tai perhokalastus pintaan"; break;
+      if (sea && m>=4 && m<=6 && (T==null || T<12)){ add("pohjaonki","liukuva paino ja mato, pitkä heitto rannasta ja vapa pystyyn","mtv"); add("mormyska","mormyska veneestä pohjan läheltä");
+        tech = "keväällä siikaa ongitaan merenrannalta noin pari viikkoa jäiden lähdön jälkeen; kesällä siika siirtyy syvempään viileään veteen [k]"; }
+      else { add("mormyska","mormyska tai siikapilkki hiljaa pohjan lähellä syvässä viileässä vedessä","metsa"); add("pilkki","siikapilkki pystysuoraan","metsa"); if (m>=6 && m<=9) add("perho","siikaperho pintaan iltaisin virtapaikoissa (vaatii luvan)");
+        tech = "pohjan läheltä hiljainen nostelu; kesällä syvempi viileä vesi [k]"; src.add("mtv"); }
+      size = "pieni"; break;
     case "muikku":
-      type = "avovesikaudella muikkua pyydetään pääasiassa kohoverkolla heinä–elokuussa; luotettavaa vapakalastusmenetelmää ei löytynyt. Pilkintä onnistuu jään aikaan"; kinds=["mormyska"]; size="pieni (volframimormyska)"; tech="parven syvyys kaikuluotaimella; päivällä syvemmällä, iltahämärässä ylempänä"; break;
+      add("mormyska","pieni volframimormyska ja kärpäsentoukka parven syvyydessä");
+      size = "pieni (volframimormyska)"; tech = "avovesikaudella muikkua pyydetään pääasiassa kohoverkolla heinä–elokuussa, eikä luotettavaa vapakalastusmenetelmää löytynyt. Parven syvyys kaikuluotaimella: päivällä syvemmällä, iltahämärässä ylempänä [a]"; break;
   }
-  let col, cols, why;
-  if (clarity==="kirkas"){
-    col = lowLight ? "hopea tai valkoinen, hämärässä musta siluetti" : bright ? "luonnonvärit (särki, ahven), läpikuultava, hopea" : "hopea, sininen–hopea, luonnonvärit";
-    cols = lowLight ? ["hopea","valkoinen","musta"] : bright ? ["sarki","ahven","lapikuultava","hopea"] : ["hopea","sininenhopea","sarki"];
-    why = lowLight ? "Kirkkaassa vedessä hämärällä kala näkee parhaiten vaalean heijastuksen tai tumman siluetin pintaa vasten." : "Kirkkaassa vedessä kala näkee vieheen tarkasti, joten luonnolliset ja hillityt värit toimivat parhaiten.";
-  } else if (clarity==="humus"){
-    col = lowLight ? "oranssi, keltainen, chartreuse tai firetiger" : bright ? "kulta, kupari tai ruskea–oranssi" : "kulta, kupari, oranssi tai firetiger";
-    cols = lowLight ? ["oranssi","keltainen","chartreuse","firetiger"] : bright ? ["kulta","kupari","ruskeaoranssi"] : ["kulta","kupari","oranssi","firetiger"];
-    why = "Ruskea humusvesi suodattaa sinisen valon, jolloin keltaiset, oranssit ja kullanväriset sävyt erottuvat parhaiten. Hämärässä tarvitaan kirkkaampia ja kontrastisempia värejä.";
-  } else {
-    col = lowLight ? "musta siluetti tai glow/UV" : "chartreuse, fluo-oranssi tai valkoinen, voimakas kontrasti ja ääni tai värinä";
-    cols = lowLight ? ["musta","glow"] : ["chartreuse","fluooranssi","valkoinen"];
-    why = "Sameassa vedessä näkyvyys on lyhyt, joten viehe kannattaa valita voimakkaan kontrastin ja värinän perusteella. Hämärässä musta siluetti tai hohtava pinta erottuu parhaiten.";
-  }
-  if (deep && !lowLight){ col += "; syvällä (>8 m) UV- tai fluoväri erottuu paremmin"; cols = cols.concat(["uv"]); }
+  // sameassa vedessä värisevä viehe hauelle ja ahvenelle [a]
+  if (!ice && clarity==="samea"){ if (sp==="hauki") add("chatterbait","chatterbait tai spinnerbait, jonka värinä erottuu sameassa vedessä"); else if (sp==="ahven" && !picks.some(p=>p.k==="lippa"||p.k==="chatterbait")) add("lippa","lippa, jonka värinä erottuu sameassa vedessä"); }
+  const P = picks.slice(0, 4);
+  const C = lureColours(clarity, c, lowLight, bright, deep); C.src.forEach(x=>src.add(x));
   const rig = rigAdvice(sp, c, prof, ice);
-  lastLure = {sp, kinds, cols, size, why, type, rig};
-  return `<div class="card"><div class="kv"><b>Viehe</b><span>${type}</span><b>Koko</b><span>${size}</span><b>Väri</b><span>${col}</span><b>Uitto</b><span>${speed}</span><b>Taktiikka</b><span>${tech}</span>${rig?`<b>Jigirigi</b><span>${rig.txt}</span>`:""}${prof?`<b>Syvyys</b><span>${prof.dmin}–${prof.dmax} m (${prof.phase})</span>`:""}</div>`+
-    `<button class="infobtn" type="button" onclick="openLureModal()">ⓘ Näytä vieheet ja värit kuvina</button></div>`;
+  const own = ownLureStats(sp);
+  if (own && own.size){ src.add("gaeta"); extra.push(["Omat saaliit", `mediaanipituus ${fmt(own.size.med,0)} cm (${own.size.n} kalaa), joten saaliskalan kokoa vastaava viehe on noin ${fmt(own.size.lo,0)}–${fmt(own.size.hi,0)} cm. Petokalan syömä kala on mediaaniltaan 10–20 % sen pituudesta [t]`]); }
+  if (own && own.top.length) extra.push(["Omat parhaat", own.top.map(([k,n])=>`${k} (${n})`).join(", ")]);
+  const type = P.map(p=>LURE_KINDS[p.k].toLowerCase()).join(", ");
+  lastLure = {sp, picks:P, kinds:P.map(p=>p.k), cols:C.cols, size, why:C.why, type, rig, src:[...src], own};
+  const thumbs = P.slice(0,3).map(p=>`<figure>${lureSVG(p.k, C.cols[0])}<figcaption>${LURE_KINDS[p.k]}</figcaption></figure>`).join("");
+  return `<div class="card"><div class="lthumbs">${thumbs}</div><div class="kv"><b>Viehe</b><span>${type}</span><b>Koko</b><span>${size}</span><b>Väri</b><span>${C.col}</span><b>Uitto</b><span>${speed}</span><b>Taktiikka</b><span>${tech}</span>${rig?`<b>Jigirigi</b><span>${rig.txt}</span>`:""}${extra.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join("")}${prof?`<b>Syvyys</b><span>${prof.dmin}–${prof.dmax} m (${prof.phase})</span>`:""}</div>`+
+    `<ol class="small lpick">${P.map(p=>`<li><b>${LURE_KINDS[p.k]}:</b> ${p.how}</li>`).join("")}</ol>`+
+    `<button class="infobtn" type="button" onclick="openLureModal()">ⓘ Vieheet ja värit kuvina, perusteet ja lähteet</button></div>`;
 }
 
 /* ---------- viehekuvat (havainnekuvia, eivät esitä tiettyjä tuotteita) ---------- */
 let lastLure = null;
-// back = selkä, side = kylki, belly = vatsa, stripes = raitojen väri, metal = metallinen kiilto, glow = hohde
+// back = selkä, side = kylki, belly = vatsa, stripes = raitojen väri, metal = metallinen kiilto, glow = hohde, accent = silmän ja kiduksen korostus
 const LURE_COLORS = {
-  hopea:        {name:"Hopea", back:"#6f7c88", side:"#e9eef2", belly:"#ffffff", metal:true},
+  hopea:        {name:"Hopea", back:"#5f6d79", side:"#e3e9ee", belly:"#ffffff", metal:true},
   sininenhopea: {name:"Sininen–hopea", back:"#1f5aa6", side:"#dfe7ee", belly:"#ffffff", metal:true},
-  kulta:        {name:"Kulta", back:"#a37406", side:"#f2c94c", belly:"#fff1b8", metal:true},
-  kupari:       {name:"Kupari", back:"#7a3b1c", side:"#c8743f", belly:"#f6c39b", metal:true},
-  oranssi:      {name:"Oranssi", back:"#d35400", side:"#ff8a1f", belly:"#ffd2a1"},
-  keltainen:    {name:"Keltainen", back:"#e0b400", side:"#ffe14d", belly:"#fff6b3"},
-  chartreuse:   {name:"Chartreuse", back:"#8fbf00", side:"#d4ff2a", belly:"#f4ffb0"},
-  firetiger:    {name:"Firetiger", back:"#1f7a2e", side:"#b8e000", belly:"#ff6a00", stripes:"#123d18"},
+  kulta:        {name:"Kulta", back:"#8a6105", side:"#f2c94c", belly:"#fff1b8", metal:true},
+  kupari:       {name:"Kupari", back:"#6e3418", side:"#c8743f", belly:"#f6c39b", metal:true},
+  oranssi:      {name:"Oranssi", back:"#c44d00", side:"#ff8a1f", belly:"#ffd2a1"},
+  punainen:     {name:"Punainen", back:"#7f1010", side:"#d32f2f", belly:"#ff9e94"},
+  keltainen:    {name:"Keltainen", back:"#c9a200", side:"#ffe14d", belly:"#fff6b3"},
+  chartreuse:   {name:"Chartreuse", back:"#7fae00", side:"#d4ff2a", belly:"#f4ffb0"},
+  firetiger:    {name:"Firetiger", back:"#1f7a2e", side:"#b8e000", belly:"#ff6a00", stripes:"#123d18", accent:"#ff3d00"},
   ruskeaoranssi:{name:"Ruskea–oranssi", back:"#5a2e14", side:"#b85c25", belly:"#ffb066"},
   musta:        {name:"Musta", back:"#000000", side:"#1d1d1d", belly:"#3a3a3a"},
-  valkoinen:    {name:"Valkoinen", back:"#c8ccd0", side:"#fafafa", belly:"#ffffff"},
+  valkoinen:    {name:"Valkoinen", back:"#b9bec3", side:"#f6f7f8", belly:"#ffffff"},
   sarki:        {name:"Luonnonväri (särki)", back:"#3f5463", side:"#cfd8de", belly:"#ffffff", metal:true, accent:"#d0342c"},
   ahven:        {name:"Luonnonväri (ahven)", back:"#3b5226", side:"#b7c25e", belly:"#f3efcf", stripes:"#2b3a1c", accent:"#ff7a1a"},
   lapikuultava: {name:"Läpikuultava", back:"#9fb4c4", side:"#dfe9f0", belly:"#f4f8fb", alpha:.55},
@@ -2054,18 +2176,25 @@ const LURE_COLORS = {
   uv:           {name:"UV / fluo", back:"#7b2ff7", side:"#d9a6ff", belly:"#ffe0ff", glow:"#c77dff"}
 };
 const LURE_KINDS = {
-  lusikka:"Lusikka", lippa:"Lippa", vaappu:"Vaappu", jerkki:"Jerkki", jigi:"Jigi (kumikala)", pintauistin:"Pintauistin",
-  spinnerbait:"Spinnerbait", dropshot:"Drop shot", pilkki:"Pilkki", tasapainopilkki:"Tasapainopilkki", mormyska:"Mormyska",
+  lusikka:"Lusikka", lippa:"Lippa", vaappu:"Vaappu", jerkki:"Jerkki", jigi:"Jigi (kumikala)", swimbait:"Melapyrstökumi (swimbait)",
+  pintauistin:"Pintauistin", popperi:"Popperi", spinnerbait:"Spinnerbait", chatterbait:"Chatterbait", perho:"Perho",
+  onki:"Onki (mato)", pohjaonki:"Pohjaonki", dropshot:"Drop shot", pilkki:"Pilkki", tasapainopilkki:"Tasapainopilkki", mormyska:"Mormyska",
   cheburashka:"Cheburashka", texas:"Texas-rigi", carolina:"Carolina-rigi", ned:"Ned-rigi", vertikaali:"Pystyjigaus"
 };
 const LURE_DESC = {
   lusikka:"Heiluva metallilevy. Monipuolinen heitto- ja uisteluviehe.",
   lippa:"Pyörivä lapa akselin ympärillä. Värisee ja välkkyy jo hitaassa uitossa.",
-  vaappu:"Kalan muotoinen viehe, jonka nokkalippa määrää uintisyvyyden.",
-  jerkki:"Lipaton, nykäisyillä sivulle liukuva viehe haukikalastukseen.",
-  jigi:"Painotettu jigipää ja pehmeä kumikala, uitetaan pohjan tuntumassa.",
+  vaappu:"Kalan muotoinen viehe, jonka nokkalippa määrää uintisyvyyden. Suspending-malli jää tauolla paikalleen.",
+  jerkki:"Lipaton, nykäisyillä sivulle liukuva viehe haukikalastukseen. Pienet twitch-mallit sopivat ahvenelle.",
+  jigi:"Painotettu jigipää ja pehmeä kumikala, uitetaan pohjan tuntumassa: pari kelan kierrosta ja vajotus pohjaan.",
+  swimbait:"Kalan muotoinen kumiviehe melapyrstöllä, usein sisäänrakennetulla painolla. Uitetaan hitaasti ja tasaisesti. Iso koko hauelle syksyllä, pieni ahvenelle.",
   pintauistin:"Pinnassa kulkeva viehe, joka toimii tyynellä hämärässä.",
+  popperi:"Kovera keula pulputtaa ja roiskii vettä nykäisyssä. Tyynellä aamulla ja illalla ahvenelle ja hauelle.",
   spinnerbait:"V-muotoinen lanka, lapa ja helmahame. Kulkee kasvillisuuden läpi.",
+  chatterbait:"Jigipään eteen kiinnitetty kuusikulmainen metallilevy saa vieheen värisemään voimakkaasti. Sopii sameaan veteen ja kasvillisuuden reunaan.",
+  perho:"Perhovavalla heitettävä hyönteis- tai kalajäljitelmä. Taimenelle iltaisin ja öisin, siialle virtapaikoissa.",
+  onki:"Koho, pieni paino ja koukku, syöttinä mato tai kärpäsentoukka. Passiiviselle kalalle syötti toimii usein vieheitä paremmin. Onkiminen on maksutonta yleiskalastusoikeutta, mutta se ei ole sallittua lohi- ja siikapitoisten vesistöjen koski- ja virtapaikoissa.",
+  pohjaonki:"Siima kulkee vapaasti liukuvan painon läpi, ja koukussa on mato. Heitetään kauas rannasta, ja vapa tuetaan pystyyn. Kevään siianonginta merenrannalla.",
   dropshot:"Koukku siimassa painon yläpuolella, pieni kumikala pidetään paikallaan.",
   pilkki:"Pystysuoraan nosteltava metallipilkki.",
   tasapainopilkki:"Vaakatasossa liikkuva pilkki, joka kiertää ympyrää nostossa.",
@@ -2077,72 +2206,131 @@ const LURE_DESC = {
   vertikaali:"Jigi pidetään veneen alla kaikuluotaimella paikannetun kalan syvyydessä. Kuhalle ja hauelle, myös välivedessä."
 };
 let lureSvgId = 0;
+/* Viehekuvat (havainnekuvia, eivät esitä tiettyjä tuotteita). Piirtoalue 140 × 70. Yhteiset osat: varjo, runko liukuvärillä,
+   suomukuvio, selän kiilto, raidat, kiduskansi, silmä, jakorengas, kolmihaarakoukku ja yksihaarakoukku väkäsineen. */
+const LURE_NOCOLOR = {onki:1, pohjaonki:1};
 function lureSVG(kind, ck){
-  const s = LURE_COLORS[ck], id = "lr"+(lureSvgId++), a = s.alpha||1;
-  const grad = `<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.back}" stop-opacity="${a}"/><stop offset=".45" stop-color="${s.side}" stop-opacity="${a}"/><stop offset="1" stop-color="${s.belly}" stop-opacity="${a}"/></linearGradient>`+
-    `<linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${s.side}"/><stop offset=".35" stop-color="${s.belly}"/><stop offset=".55" stop-color="${s.side}"/><stop offset="1" stop-color="${s.back}"/></linearGradient>`+
-    (s.glow ? `<filter id="${id}f" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feFlood flood-color="${s.glow}"/><feComposite in2="b" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>` : "");
-  const fl = s.glow ? ` filter="url(#${id}f)"` : "";
-  const OL = `stroke="rgba(0,0,0,.45)" stroke-width="1"`;
-  const metalFill = s.metal ? `url(#${id}m)` : `url(#${id}g)`;
-  const stripes = (d)=> s.stripes ? `<clipPath id="${id}c"><path d="${d}"/></clipPath><g clip-path="url(#${id}c)" fill="${s.stripes}" opacity=".75">${[0,1,2,3,4,5].map(i=>`<path d="M${30+i*11},0 l5,0 l-3,60 l-5,0z"/>`).join("")}</g>` : "";
-  const body = (d, fill)=> `<path d="${d}" fill="${fill||`url(#${id}g)`}" ${OL}${fl}/>`+stripes(d);
-  const eye = (x,y,r=3.2)=> `<circle cx="${x}" cy="${y}" r="${r}" fill="${s.accent?"#fff4c2":"#fff"}" stroke="#222" stroke-width=".6"/><circle cx="${x}" cy="${y}" r="${r*.5}" fill="#111"/>`;
-  const hookC = `fill="none" stroke="#555" stroke-width="1.4" stroke-linecap="round"`;
-  const trebleR = (x,y)=> `<circle cx="${x+2.5}" cy="${y}" r="2.5" fill="none" stroke="#777" stroke-width="1.2"/><path d="M${x+5},${y} L${x+15},${y} M${x+15},${y} C${x+20},${y} ${x+21},${y-6} ${x+17},${y-8} M${x+15},${y} C${x+20},${y} ${x+21},${y+6} ${x+17},${y+8} M${x+15},${y} C${x+19},${y+1} ${x+20},${y+3} ${x+18},${y+5}" ${hookC}/>`;
-  const trebleD = (x,y)=> `<circle cx="${x}" cy="${y+2.5}" r="2.5" fill="none" stroke="#777" stroke-width="1.2"/><path d="M${x},${y+5} L${x},${y+14} M${x},${y+14} C${x},${y+19} ${x-6},${y+20} ${x-8},${y+16} M${x},${y+14} C${x},${y+19} ${x+6},${y+20} ${x+8},${y+16} M${x},${y+14} C${x+1},${y+18} ${x+3},${y+19} ${x+4},${y+17}" ${hookC}/>`;
-  const line = (x1,y1,x2,y2)=> `<path d="M${x1},${y1} L${x2},${y2}" stroke="#9aa" stroke-width=".8" stroke-dasharray="2 2"/>`;
+  const s = LURE_COLORS[ck] || LURE_COLORS.hopea, id = "lr"+(lureSvgId++), a = s.alpha || 1;
+  const defs = [
+    `<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.back}" stop-opacity="${a}"/><stop offset=".5" stop-color="${s.side}" stop-opacity="${a}"/><stop offset="1" stop-color="${s.belly}" stop-opacity="${a}"/></linearGradient>`,
+    `<linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${s.back}"/><stop offset=".32" stop-color="${s.side}"/><stop offset=".5" stop-color="#ffffff"/><stop offset=".66" stop-color="${s.side}"/><stop offset="1" stop-color="${s.back}"/></linearGradient>`,
+    `<linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`,
+    `<radialGradient id="${id}s"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`,
+    `<linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d969c"/><stop offset=".45" stop-color="#d7dde1"/><stop offset="1" stop-color="#5c656b"/></linearGradient>`,
+    `<pattern id="${id}p" width="5" height="4" patternUnits="userSpaceOnUse"><path d="M0,4 A2.5,2.5 0 0 1 5,4" fill="none" stroke="#000" stroke-opacity=".16" stroke-width=".55"/></pattern>`];
+  if (s.glow) defs.push(`<filter id="${id}f" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="2.6" result="b"/><feFlood flood-color="${s.glow}"/><feComposite in2="b" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>`);
+  const fl = s.glow ? ` filter="url(#${id}f)"` : "", OL = `stroke="rgba(0,0,0,.5)" stroke-width=".9"`;
+  const metalOK = !!s.metal, paint = `url(#${id}g)`, metal = `url(#${id}m)`;
+  let nclip = 0;
+  // runko: d = polku, o = {metal, scales, hl:[cx,cy,rx,ry], stripes:[x0,x1]}
+  const body = (d, o={}) => { const c = id+"c"+(nclip++), useM = o.metal && metalOK;
+    let g = `<clipPath id="${c}"><path d="${d}"/></clipPath><path d="${d}" fill="${useM?metal:paint}" ${OL}${fl}/>`;
+    g += `<g clip-path="url(#${c})">`;
+    if (s.stripes && o.stripes){ const [x0,x1] = o.stripes, n = 6, w = (x1-x0)/n; for (let i=0;i<n;i++) g += `<path d="M${(x0+i*w+w*.25).toFixed(1)},0 l${(w*.45).toFixed(1)},0 l${(-w*.25).toFixed(1)},70 l${(-w*.45).toFixed(1)},0z" fill="${s.stripes}" opacity=".72"/>`; }
+    if (o.scales && !useM) g += `<rect width="140" height="70" fill="url(#${id}p)"/>`;
+    if (useM && o.hammer) for (const [x,y,r] of o.hammer) g += `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".28"/>`;
+    if (o.hl){ const [cx,cy,rx,ry] = o.hl; g += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${id}h)"/>`; }
+    return g + `</g>`; };
+  const shadow = (cx=70, w=50) => `<ellipse cx="${cx}" cy="63" rx="${w}" ry="3.6" fill="url(#${id}s)"/>`;
+  const eye = (x,y,r=3.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${s.accent?"#ffe28a":"#f4f4f4"}" stroke="rgba(0,0,0,.55)" stroke-width=".6"/><circle cx="${x+.3}" cy="${y}" r="${r*.55}" fill="#111"/><circle cx="${x-r*.25}" cy="${y-r*.3}" r="${r*.22}" fill="#fff"/>`;
+  const gill = (x,y,h) => `<path d="M${x},${y-h} C${x+3},${y-h*.3} ${x+3},${y+h*.3} ${x},${y+h}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width=".9"/>`+(s.accent?`<path d="M${x-1},${y+h*.2} C${x+1},${y+h*.5} ${x+1},${y+h*.8} ${x-1},${y+h}" fill="none" stroke="${s.accent}" stroke-width="1.6" opacity=".9"/>`:"");
+  const ring = (x,y,r=2.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#7d868c" stroke-width="1.1"/>`;
+  const HK = `fill="none" stroke="#4a5257" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"`;
+  // kolmihaarakoukku riippumassa pisteestä (x,y); rot kiertää (esim. -90 = osoittaa oikealle)
+  const treble = (x,y,rot=0,k=1) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">${ring(0,2.4,2.2)}<path d="M0,4.6 L0,15" ${HK}/>`+
+    `<path d="M0,15 C0,20.5 -7,20.5 -7.2,14 M-7.2,14 l1.8,1.8" ${HK}/><path d="M0,15 C0,20.5 7,20.5 7.2,14 M7.2,14 l-1.8,1.8" ${HK}/><path d="M0,15 C0.4,19 2.4,20 3,17.4" ${HK} stroke-opacity=".75"/></g>`;
+  // yksihaarakoukku: varsi pisteestä (x,y) suuntaan rot, pituus len
+  const single = (x,y,rot=0,len=22) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0,0 L${len},0 C${len+6},0 ${len+7},-8 ${len+1},-9.5 M${len+1},-9.5 l2.2,2.4" ${HK}/></g>`;
+  const line = (x1,y1,x2,y2,dash) => `<path d="M${x1},${y1} L${x2},${y2}" stroke="#8a9aa3" stroke-width=".8"${dash?' stroke-dasharray="2 2"':""}/>`;
+  const lead = (cx,cy,r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id}l)" stroke="rgba(0,0,0,.55)" stroke-width=".8"/>`;
+  const surf = y => `<path d="M0,${y} Q10,${y-1.6} 20,${y} T40,${y} T60,${y} T80,${y} T100,${y} T120,${y} T140,${y}" fill="none" stroke="#6fa8cf" stroke-width="1"/>`;
+  // pehmeä kumikala melapyrstöllä (x0 = pää, x1 = pyrstön alku), korkeus h
+  const shad = (x0,x1,cy,h,o={}) => { const t = x1+(x1-x0)*.16;
+    const d = `M${x0},${cy} C${x0},${cy-h*.62} ${x0+(x1-x0)*.25},${cy-h*.55} ${x0+(x1-x0)*.55},${cy-h*.5} C${x1-(x1-x0)*.15},${cy-h*.45} ${x1},${cy-h*.22} ${x1},${cy-h*.15} L${x1},${cy+h*.15} C${x1},${cy+h*.25} ${x1-(x1-x0)*.15},${cy+h*.5} ${x0+(x1-x0)*.55},${cy+h*.52} C${x0+(x1-x0)*.25},${cy+h*.58} ${x0},${cy+h*.6} ${x0},${cy}Z`;
+    const tail = `M${x1},${cy-h*.14} C${t},${cy-h*.18} ${t+2},${cy-h*.75} ${t+5},${cy-h*.78} C${t+8},${cy-h*.3} ${t+8},${cy+h*.3} ${t+5},${cy+h*.78} C${t+2},${cy+h*.75} ${t},${cy+h*.18} ${x1},${cy+h*.14}Z`;
+    let g = `<path d="${tail}" fill="${paint}" ${OL}${fl}/>` + body(d, {scales:false, stripes:[x0,x1], hl:[x0+(x1-x0)*.5, cy-h*.45, (x1-x0)*.45, h*.22]});
+    if (o.ribs!==false) for (let i=1;i<=5;i++){ const x = x1-(x1-x0)*.06*i-2; g += `<path d="M${x},${cy-h*.38} C${x+1.3},${cy-h*.1} ${x+1.3},${cy+h*.1} ${x},${cy+h*.4}" fill="none" stroke="rgba(0,0,0,.22)" stroke-width=".8"/>`; }
+    return g; };
   let g = "";
   switch(kind){
-    case "lusikka": { const d="M12,30 C14,17 46,13 74,19 C92,23 98,27 98,30 C98,33 92,37 74,41 C46,47 14,43 12,30Z";
-      g = line(0,30,10,30)+body(d, s.metal?metalFill:null)+`<circle cx="16" cy="30" r="1.8" fill="#fff" stroke="#555" stroke-width=".8"/>`+trebleR(98,30); break; }
-    case "pilkki": { const d="M12,30 C20,23 70,22 96,27 L96,33 C70,38 20,37 12,30Z";
-      g = line(0,30,10,30)+body(d, s.metal?metalFill:null)+trebleD(98,30); break; }
-    case "lippa": { g = `<path d="M2,32 L82,32" stroke="#666" stroke-width="1.2"/>`+
-      `<ellipse cx="30" cy="22" rx="17" ry="8.5" transform="rotate(-12 30 22)" fill="${s.metal?metalFill:`url(#${id}g)`}" ${OL}${fl}/>`+
-      `<path d="M18,32 C20,28 22,27 24,26" stroke="#666" stroke-width="1" fill="none"/>`+
-      `<circle cx="47" cy="32" r="3.2" fill="${s.back}" ${OL}/><circle cx="55" cy="32" r="4.4" fill="${s.side}" ${OL}/><path d="M60,28 L76,29 L76,35 L60,36Z" fill="url(#${id}g)" ${OL}/>`+trebleR(78,32); break; }
-    case "vaappu": { const d="M20,30 C24,20 50,18 80,22 C92,24 100,27 102,30 C100,34 92,37 80,38 C50,42 24,40 20,30Z";
-      g = line(0,33,8,35)+`<path d="M20,28 L5,35 L9,39 L21,33Z" fill="rgba(210,225,235,.75)" stroke="rgba(0,0,0,.4)" stroke-width=".8"/>`+body(d)+eye(29,27)+trebleD(52,39)+trebleR(100,30); break; }
-    case "jerkki": { const d="M10,30 C12,16 50,12 86,20 C98,23 104,27 106,30 C104,34 98,37 86,40 C50,48 12,44 10,30Z";
-      g = body(d)+eye(21,27,3.6)+trebleD(50,44)+trebleR(104,30); break; }
-    case "pintauistin": { const d="M10,30 C10,22 30,20 60,20 C90,20 104,24 106,30 C104,36 90,40 60,40 C30,40 10,38 10,30Z";
-      g = `<path d="M0,22 L118,22" stroke="#7fb3d5" stroke-width=".8"/>`+body(d)+eye(19,27)+trebleD(40,39)+trebleD(80,39)+trebleR(104,30); break; }
-    case "jigi": { const d="M28,25 C46,21 70,23 84,27 L84,33 C70,37 46,39 28,35Z", tail="M84,27 C92,18 101,21 103,30 C101,39 92,42 84,33Z";
-      g = line(0,26,12,27)+body(d)+`<path d="${tail}" fill="url(#${id}g)" ${OL}${fl}/>`+
-      `<circle cx="20" cy="30" r="9.5" fill="#6b6b6b" stroke="rgba(0,0,0,.5)"/>`+eye(17,28,2.6)+
-      `<path d="M28,30 L56,30 C60,30 61,24 57,21" ${hookC}/>`; break; }
-    case "spinnerbait": { g = `<path d="M6,42 L40,42 L82,16" fill="none" stroke="#666" stroke-width="1.4"/>`+
-      `<ellipse cx="90" cy="13" rx="13" ry="6.5" transform="rotate(-25 90 13)" fill="${s.metal?metalFill:`url(#${id}g)`}" ${OL}${fl}/>`+
-      [0,1,2,3,4,5,6,7].map(i=>`<path d="M44,42 C58,${38+i} 70,${36+i*1.6} 80,${33+i*2.2}" stroke="${[s.back,s.side,s.belly][i%3]}" stroke-width="2.2" fill="none"/>`).join("")+
-      `<circle cx="40" cy="42" r="6" fill="${s.side}" ${OL}/>`+eye(38,41,2)+`<path d="M44,42 L74,42 C78,42 79,36 75,34" ${hookC}/>`; break; }
-    case "cheburashka": { const d="M40,26 C58,22 82,24 96,28 L96,33 C82,37 58,39 40,34Z", tail="M96,28 C103,21 110,23 112,30 C110,38 103,40 96,33Z";
-      g = line(0,30,12,30)+`<path d="M15,23 C13,18 19,17 20,22 M15,37 C13,42 19,43 20,38" stroke="#888" stroke-width="1.2" fill="none"/><circle cx="20" cy="30" r="8" fill="#6b6b6b" stroke="rgba(0,0,0,.5)"/>`+
-        `<circle cx="31" cy="30" r="3" fill="none" stroke="#888" stroke-width="1.2"/>`+body(d)+`<path d="${tail}" fill="url(#${id}g)" ${OL}${fl}/>`+`<path d="M34,30 L40,30 C42,24 52,24 58,25 C62,25 63,20 59,18" ${hookC}/>`; break; }
-    case "texas": { const d="M30,25 C50,21 80,23 104,27 L104,33 C80,37 50,39 30,35Z";
-      g = line(0,30,8,30)+`<path d="M8,30 L22,24 L24,30 L22,36Z" fill="#6b6b6b" stroke="rgba(0,0,0,.5)"/><circle cx="27" cy="30" r="2.6" fill="#c33"/>`+body(d)+
-        `<path d="M30,30 L36,30 C38,30 40,26 44,26 L66,26" ${hookC}/><path d="M66,26 C70,26 71,22 67,21" stroke="#555" stroke-width="1.4" fill="none" stroke-dasharray="2 2"/>`; break; }
-    case "carolina": { const d="M66,26 C80,22 98,24 112,28 L112,32 C98,36 80,38 66,34Z";
-      g = line(0,30,4,30)+`<path d="M4,30 L16,25 L18,30 L16,35Z" fill="#6b6b6b"/><circle cx="21" cy="30" r="2.6" fill="#c33"/><rect x="25" y="28" width="7" height="4" rx="2" fill="#888"/>`+
-        `<path d="M32,30 L64,30" stroke="#9aa" stroke-width="1" stroke-dasharray="3 2"/>`+body(d)+`<path d="M64,30 L70,30 C73,30 74,25 70,24" ${hookC}/>`; break; }
-    case "ned": { const d="M28,26 C34,18 54,8 72,4 L76,10 C58,16 40,28 32,34Z";
-      g = line(0,40,10,40)+`<path d="M12,46 L12,34 C12,26 30,26 30,34 L30,46Z" fill="#6b6b6b" stroke="rgba(0,0,0,.5)"/><path d="M0,47 L120,47" stroke="#b9a37e" stroke-width="2"/>`+body(d)+
-        `<path d="M24,32 L34,24 C37,22 40,26 37,29" ${hookC}/>`; break; }
-    case "vertikaali": { const d="M44,48 C58,44 80,46 94,50 L94,54 C80,58 58,60 44,56Z";
-      g = `<path d="M20,0 L20,6 L36,6 L36,50" stroke="#9aa" stroke-width=".9" fill="none"/><path d="M8,6 L40,6 L36,2 L12,2Z" fill="#8a6d3b"/>`+
-        `<circle cx="38" cy="52" r="7" fill="#6b6b6b"/>`+body(d)+`<path d="M44,52 L70,52 C74,52 75,46 71,44" ${hookC}/>`; break; }
-    case "dropshot": { const d="M64,17 C80,11 98,15 114,23 C98,28 80,29 64,26Z";
-      g = `<path d="M58,0 L58,50" stroke="#9aa" stroke-width=".9"/>`+`<ellipse cx="58" cy="54" rx="4" ry="5" fill="#777"/>`+
-      `<path d="M58,22 L66,22 C70,22 71,17 67,15" ${hookC}/>`+body(d); break; }
-    case "tasapainopilkki": { const d="M14,30 C18,22 50,20 78,24 L80,36 C50,40 18,38 14,30Z", fin="M78,24 L96,16 L92,30 L96,44 L80,36Z";
-      g = `<path d="M48,8 L48,21" stroke="#9aa" stroke-width=".8" stroke-dasharray="2 2"/><circle cx="48" cy="22" r="1.8" fill="none" stroke="#777"/>`+
-      `<path d="${fin}" fill="${s.accent||"rgba(200,40,40,.85)"}" ${OL}/>`+body(d)+eye(23,28)+
-      `<path d="M14,30 L5,30 C1,30 1,24 5,23" ${hookC}/><path d="M92,30 L100,30 C104,30 104,24 100,23" ${hookC}/>`+trebleD(46,37); break; }
-    case "mormyska": { const d="M34,30 C34,17 60,15 74,24 C80,28 80,32 74,36 C60,45 34,43 34,30Z";
-      g = line(10,30,32,30)+body(d, s.metal?metalFill:null)+`<circle cx="39" cy="30" r="1.6" fill="#fff" stroke="#555" stroke-width=".7"/>`+
-      `<path d="M40,30 L92,30 C98,30 99,22 93,20" ${hookC}/>`; break; }
+    case "lusikka": { const d = "M18,35 C20,21 54,15 88,22 C102,25 108,31 108,35 C108,39 102,45 88,48 C54,55 20,49 18,35Z";
+      g = shadow(64,46)+line(0,35,12,35)+ring(15,35)+body(d,{metal:true, stripes:[34,100], hammer:[[42,30,1.6],[56,38,1.4],[70,28,1.8],[82,40,1.3],[92,32,1.2]], hl:[62,27,36,7]})+
+        `<ellipse cx="60" cy="35" rx="27" ry="7" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/>`+(s.accent?`<ellipse cx="29" cy="35" rx="5" ry="4" fill="${s.accent}" opacity=".85"/>`:"")+treble(110,35,-90); break; }
+    case "lippa": {
+      g = shadow(66,44)+`<path d="M2,40 L108,40" stroke="#666d72" stroke-width="1.3"/>`+
+        `<path d="M22,40 C24,35 26,33 28,31" stroke="#666d72" stroke-width="1.1" fill="none"/>`+
+        `<g transform="rotate(-16 40 26)"><ellipse cx="40" cy="26" rx="20" ry="10" fill="${metalOK?metal:paint}" ${OL}${fl}/><ellipse cx="38" cy="23" rx="12" ry="3.4" fill="url(#${id}h)"/><path d="M22,26 C30,22 50,22 58,26" fill="none" stroke="rgba(0,0,0,.25)" stroke-width=".8"/></g>`+
+        `<circle cx="52" cy="40" r="2.6" fill="#c9a227" stroke="rgba(0,0,0,.4)" stroke-width=".6"/><circle cx="58" cy="40" r="3.2" fill="#c9a227" stroke="rgba(0,0,0,.4)" stroke-width=".6"/>`+
+        body("M62,40 C62,33 70,32 80,34 C88,36 92,38 92,40 C92,42 88,44 80,46 C70,48 62,47 62,40Z",{hl:[76,36,13,3]})+
+        `<path d="M98,40 C104,32 116,34 118,30 M98,40 C104,46 116,48 118,52 M98,40 C106,40 114,42 120,41" stroke="${s.accent||"#c62828"}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/>`+treble(108,40,-90); break; }
+    case "vaappu": { const d = "M28,34 C30,24 60,21 100,25 C114,27 122,31 124,34 C122,38 114,41 100,43 C60,47 30,44 28,34Z";
+      g = shadow(76,50)+line(0,37,10,40)+ring(12,40,2)+`<path d="M30,33 L10,41 C9,44 12,46 15,45 L31,38Z" fill="rgba(205,225,240,.7)" stroke="rgba(0,0,0,.45)" stroke-width=".8"/>`+
+        body(d,{scales:true, stripes:[50,118], hl:[78,27,40,4.5]})+gill(46,34,7)+eye(37,31)+treble(58,44)+treble(98,42.5)+ring(126,34,2); break; }
+    case "jerkki": { const d = "M16,30 C18,14 60,9 104,18 C118,22 124,26 126,30 C124,34 118,38 104,42 C60,51 18,46 16,30Z";
+      g = shadow(72,54)+line(0,30,10,30)+ring(13,30)+body(d,{scales:true, stripes:[40,118], hl:[70,18,44,6]})+gill(36,30,11)+eye(26,25,4)+treble(56,45.5)+treble(100,41)+ring(128,30,2); break; }
+    case "swimbait": { g = shadow(70,52)+line(0,32,12,32)+ring(14,32)+shad(18,104,34,26,{ribs:false})+gill(34,34,9)+eye(27,30,3.6)+
+        `<path d="M58,22 L58,14" stroke="#4a5257" stroke-width="1.3"/><path d="M58,14 C58,9 50,8 49,12" ${HK}/>`+treble(66,47,0,.9); break; }
+    case "jigi": { g = shadow(74,50)+line(0,30,14,31)+shad(30,104,34,18)+lead(24,33,9.5)+eye(21,31,2.8)+`<path d="M70,26 C72,20 78,19 80,23 l-2.4,1" ${HK}/>`; break; }
+    case "pintauistin": { const d = "M14,30 C14,22 40,20 70,20 C104,20 122,24 126,30 C122,36 104,40 70,40 C40,40 14,38 14,30Z";
+      g = surf(25)+`<path d="M8,22 q3,-4 6,0 M2,28 q3,-3 6,0" fill="none" stroke="#9cc7e3" stroke-width="1"/>`+line(0,25,10,29)+ring(12,29)+body(d,{scales:true, stripes:[40,118], hl:[70,23,42,4]})+eye(24,27)+gill(32,30,7)+treble(52,40)+treble(96,39)+ring(128,30,2); break; }
+    case "popperi": { const d = "M22,30 C22,20 50,19 80,21 C104,23 114,26 116,30 C114,34 104,37 80,39 C50,41 22,40 22,30Z";
+      g = surf(26)+`<circle cx="10" cy="18" r="1.6" fill="#9cc7e3"/><circle cx="5" cy="23" r="1.2" fill="#9cc7e3"/><circle cx="14" cy="13" r="1.1" fill="#9cc7e3"/>`+
+        body(d,{scales:true, hl:[66,23,36,4]})+`<ellipse cx="22" cy="30" rx="4" ry="9.6" fill="rgba(0,0,0,.35)" stroke="rgba(0,0,0,.5)" stroke-width=".8"/>`+eye(32,26,3.2)+treble(60,39)+
+        `<path d="M116,30 C124,24 132,26 136,22 M116,30 C126,30 132,31 138,30 M116,30 C124,36 132,34 136,38" stroke="${s.accent||s.side}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`+treble(116,30,-90,.9); break; }
+    case "spinnerbait": {
+      g = shadow(70,46)+`<path d="M8,46 L42,46 L88,16" fill="none" stroke="#666d72" stroke-width="1.5"/>`+
+        `<g transform="rotate(-28 98 14)"><ellipse cx="98" cy="14" rx="15" ry="7" fill="${metalOK?metal:paint}" ${OL}${fl}/><ellipse cx="96" cy="12" rx="9" ry="2.4" fill="url(#${id}h)"/></g>`+
+        Array.from({length:12},(_,i)=>`<path d="M46,46 C64,${43+i*.5} 80,${40+i*1.3} 96,${36+i*2}" stroke="${[s.back,s.side,s.belly][i%3]}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`).join("")+
+        lead(42,46,6.5)+eye(39,44.5,2.2)+single(46,46,0,30); break; }
+    case "chatterbait": {
+      g = shadow(72,48)+line(0,30,8,30)+`<path d="M10,22 L22,20 L28,28 L24,38 L12,40 L6,30Z" fill="url(#${id}l)" stroke="rgba(0,0,0,.55)" stroke-width=".8"/>`+ring(9,30,1.8)+
+        lead(32,32,6.5)+Array.from({length:10},(_,i)=>`<path d="M36,32 C48,${28+i*.8} 58,${26+i*1.6} 70,${23+i*2.2}" stroke="${[s.back,s.side,s.belly][i%3]}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`).join("")+
+        shad(64,112,33,14,{ribs:true})+single(36,32,0,44); break; }
+    case "pilkki": { const d = "M16,34 C24,27 74,25 106,30 L106,38 C74,43 24,41 16,34Z";
+      g = shadow(62,48)+line(0,34,10,34)+ring(13,34)+body(d,{metal:true, stripes:[36,100], hl:[62,29,42,2.6], hammer:[[36,33,1.2],[62,31,1.4],[90,34,1.2]]})+`<circle cx="110" cy="34" r="2.4" fill="${s.accent||"#c62828"}"/>`+treble(112,34,-90); break; }
+    case "tasapainopilkki": { const d = "M18,34 C22,25 52,22 84,27 L86,41 C52,46 22,43 18,34Z", fin = "M84,27 L104,18 L99,34 L104,50 L86,41Z";
+      g = shadow(66,46)+`<path d="M52,6 L52,22" stroke="#8a9aa3" stroke-width=".8" stroke-dasharray="2 2"/>`+ring(52,23,2)+
+        `<path d="${fin}" fill="${s.accent||"rgba(200,40,40,.85)"}" stroke="rgba(0,0,0,.5)" stroke-width=".8" opacity=".9"/>`+body(d,{metal:true, scales:true, hl:[52,27,30,3.4]})+eye(27,31,3.2)+
+        single(18,35,180,10)+single(102,34,0,12)+treble(54,42); break; }
+    case "mormyska": {
+      g = line(20,8,60,26)+`<path d="M56,24 C56,18 70,16 76,22 C80,26 80,32 76,36 C70,42 56,40 56,32Z" fill="${metalOK?metal:paint}" ${OL}${fl}/><ellipse cx="64" cy="24" rx="6" ry="2" fill="url(#${id}h)"/>`+
+        `<circle cx="60" cy="29" r="1.4" fill="#fff" stroke="#555" stroke-width=".6"/><path d="M76,30 L96,30 C102,30 103,22 97,20 l1.6,2.6" ${HK}/>`+
+        [0,1,2].map(i=>`<ellipse cx="${88+i*6}" cy="${34+i*2}" rx="4.4" ry="2.4" fill="#f4ecd2" stroke="#b9a77a" stroke-width=".6" transform="rotate(${20+i*14} ${88+i*6} ${34+i*2})"/>`).join(""); break; }
+    case "perho": {
+      g = shadow(70,46)+line(0,34,14,34)+`<path d="M16,34 L104,34 C112,34 114,44 106,46 l-1.4,-3" ${HK}/>`+
+        `<path d="M24,32 C50,22 90,20 124,30 C96,30 66,32 30,36Z" fill="${paint}" ${OL}${fl} opacity=".95"/><path d="M26,34 C54,30 92,30 120,33" stroke="${s.belly}" stroke-width="1.2" fill="none" opacity=".8"/>`+
+        `<path d="M22,34 L60,34" stroke="${s.side}" stroke-width="5.4" stroke-linecap="round"/>`+[28,36,44,52].map(x=>`<path d="M${x},31.4 L${x+3},36.6" stroke="#d9d9d9" stroke-width="1"/>`).join("")+
+        `<circle cx="18" cy="34" r="3.4" fill="#222"/>`+[0,1,2,3,4].map(i=>`<path d="M22,34 L${26+i*3},${42+i}" stroke="${s.accent||s.back}" stroke-width="1" opacity=".8"/>`).join(""); break; }
+    case "onki": {
+      g = `<path d="M0,14 Q35,10 70,14 T140,14" fill="none" stroke="#6fa8cf" stroke-width="1"/>`+`<path d="M60,2 L60,62" stroke="#8a9aa3" stroke-width=".8"/>`+
+        `<ellipse cx="60" cy="13" rx="4" ry="9" fill="#e53935" stroke="rgba(0,0,0,.5)" stroke-width=".8"/><path d="M56,13 A4,9 0 0 0 64,13Z" fill="#fafafa"/><path d="M60,2 L60,4" stroke="#222" stroke-width="1.6"/>`+
+        lead(60,36,2.2)+lead(60,41,1.8)+`<path d="M60,48 L60,58 C60,63 68,63 68,57 l-2,2" ${HK}/>`+
+        `<path d="M68,56 C74,50 70,46 76,44 C82,42 80,50 86,48 C92,46 88,54 94,54" fill="none" stroke="#d1788a" stroke-width="3.2" stroke-linecap="round"/>`; break; }
+    case "pohjaonki": {
+      g = `<path d="M0,60 L140,60" stroke="#b9a37e" stroke-width="2"/>`+`<path d="M2,8 L58,52" stroke="#8a9aa3" stroke-width=".8"/>`+
+        `<path d="M44,40 C48,36 60,38 62,46 C64,54 54,58 48,54 C42,50 42,44 44,40Z" fill="url(#${id}l)" stroke="rgba(0,0,0,.55)" stroke-width=".8"/>`+
+        `<rect x="66" y="52" width="7" height="3.6" rx="1.8" fill="#7d868c"/><path d="M62,54 L66,54 M73,54 L112,54" stroke="#8a9aa3" stroke-width=".8"/>`+
+        `<path d="M112,54 L118,54 C124,54 124,46 118,45 l1.4,2.6" ${HK}/><path d="M116,54 C120,48 126,52 128,46 C130,40 136,44 138,40" fill="none" stroke="#d1788a" stroke-width="3.2" stroke-linecap="round"/>`; break; }
+    case "cheburashka": {
+      g = shadow(76,48)+line(0,32,10,32)+`<path d="M13,24 C11,18 19,17 20,23 M13,40 C11,46 19,47 20,41" stroke="#7d868c" stroke-width="1.2" fill="none"/>`+lead(20,32,8.5)+ring(32,32,3)+
+        shad(42,112,33,15)+`<path d="M35,32 L42,32" ${HK}/><path d="M74,26 C76,20 82,19 84,23 l-2.4,1" ${HK}/>`; break; }
+    case "texas": {
+      g = shadow(76,50)+line(0,32,8,32)+`<path d="M8,32 L24,25 L26,32 L24,39Z" fill="url(#${id}l)" stroke="rgba(0,0,0,.5)" stroke-width=".8"/><circle cx="29.5" cy="32" r="2.6" fill="#c62828"/>`+
+        shad(34,116,33,14)+`<path d="M33,32 L38,32 C40,32 42,27 46,27 L70,27" ${HK}/><path d="M70,27 C74,27 75,23 71,22" stroke="#4a5257" stroke-width="1.3" fill="none" stroke-dasharray="2 2"/>`; break; }
+    case "carolina": {
+      g = shadow(80,44)+line(0,32,4,32)+`<path d="M4,32 L16,26 L18,32 L16,38Z" fill="url(#${id}l)" stroke="rgba(0,0,0,.5)" stroke-width=".8"/><circle cx="21" cy="32" r="2.6" fill="#c62828"/><rect x="25" y="30" width="7" height="4" rx="2" fill="#7d868c"/>`+
+        `<path d="M32,32 L66,32" stroke="#8a9aa3" stroke-width="1" stroke-dasharray="3 2"/>`+shad(70,122,33,12)+`<path d="M66,32 L72,32 C75,32 76,27 72,26" ${HK}/>`; break; }
+    case "ned": {
+      g = `<path d="M0,56 L140,56" stroke="#b9a37e" stroke-width="2"/>`+line(0,46,12,46)+`<path d="M14,55 L14,40 C14,30 34,30 34,40 L34,55Z" fill="url(#${id}l)" stroke="rgba(0,0,0,.5)" stroke-width=".8"/>`+
+        body("M30,40 C36,32 56,18 76,10 C80,9 82,12 80,15 C62,24 44,36 36,46Z",{hl:[56,22,18,3]})+`<path d="M28,38 L38,30 C41,28 44,32 41,35" ${HK}/>`; break; }
+    case "vertikaali": {
+      g = `<path d="M10,8 L50,8 L46,3 L14,3Z" fill="#8a6d3b"/><path d="M30,8 L30,14 L44,14 L44,52" stroke="#8a9aa3" stroke-width=".9" fill="none"/>`+
+        `<path d="M70,24 q4,-3 8,0 M80,30 q4,-3 8,0" fill="none" stroke="#3f6d8a" stroke-width="1.2"/>`+lead(46,54,7)+shad(52,118,55,13)+`<path d="M78,48 C80,42 86,41 88,45 l-2.4,1" ${HK}/>`; break; }
+    case "dropshot": {
+      g = `<path d="M66,0 L66,54" stroke="#8a9aa3" stroke-width=".9"/>`+`<path d="M66,56 C61,56 61,64 66,66 C71,64 71,56 66,56Z" fill="url(#${id}l)" stroke="rgba(0,0,0,.5)" stroke-width=".8"/>`+
+        `<path d="M0,67 L140,67" stroke="#b9a37e" stroke-width="2"/>`+body("M70,20 C82,14 104,16 128,24 C104,30 82,30 70,26Z",{hl:[96,19,20,2.4]})+`<path d="M66,22 L72,22 C76,22 77,17 73,15 l1.4,2.4" ${HK}/>`; break; }
   }
-  return `<svg viewBox="0 0 120 66" width="120" height="66" role="img" aria-label="${LURE_KINDS[kind]}, ${s.name}"><defs>${grad}</defs>${g}</svg>`;
+  return `<svg viewBox="0 0 140 70" width="140" height="70" role="img" aria-label="${LURE_KINDS[kind]||kind}${LURE_NOCOLOR[kind]?"":", "+s.name}"><defs>${defs.join("")}</defs>${g}</svg>`;
 }
 function swatchSVG(ck){
   const s = LURE_COLORS[ck], id = "sw"+(lureSvgId++);
@@ -2196,23 +2384,28 @@ function openClarityModal(){
   <h3>Näkösyvyyskoe</h3>
   <p class="small">Laske vaaleaa viehettä tai valkoista lusikkaa hitaasti veteen ja katso, missä syvyydessä se katoaa näkyvistä. Siiman pituudesta näet syvyyden. Yli 3 m tarkoittaa kirkasta vettä. 1–3 m on humusvettä, jos vesi on ruskeaa, ja muuten lievästi sameaa. Alle 1 m on sameaa vettä. Rajat ovat sovelluksen arvioita, ja tutkimuksissa käytetään samaa menetelmää valkoisella Secchi-levyllä.</p>
   <h3>Miksi vesityyppi vaikuttaa vieheen väriin</h3>
-  <p class="small">Vesi suodattaa valoa eri tavoin. Ruskea humusvesi imee sinistä valoa, joten siinä erottuvat parhaiten keltainen, oranssi, kulta ja kupari. Sameassa vedessä näkyvyys on lyhyt, joten tärkeintä on kontrasti ja värinä: chartreuse, fluo-oranssi, valkoinen tai tumma siluetti. Kirkkaassa vedessä kala näkee vieheen tarkasti, ja luonnolliset ja hillityt värit toimivat parhaiten. Valon suodattuminen on fysiikkaa, mutta värien tehosta saaliiseen on lähinnä kalastajien kokemustietoa, ei tutkimusnäyttöä.</p>
+  <p class="small">Vesi suodattaa valoa eri tavoin. Ruskea humusvesi imee sinistä valoa, joten siinä erottuvat parhaiten keltainen, oranssi, kulta ja kupari. Sameassa vedessä näkyvyys on lyhyt, joten kontrasti ja värinä ovat tärkeimpiä. Leväsameassa vedessä suositellaan mustaa tai tummaa ja savi- tai lietesameassa keltaista ja kultaa. Kirkkaassa vedessä kala näkee vieheen tarkasti, ja luonnolliset ja hillityt värit toimivat parhaiten. Valon suodattuminen on mitattu ilmiö, sillä ruskeassa järvessä valo läpäisee vettä parhaiten noin 630 nm:n ja kirkkaassa noin 570 nm:n aallonpituudella (Jokela-Määttä ym. 2019). Värin vaikutuksesta saaliiseen on vähän tutkimusta. Walleyella saaliskalojen vieheiden väri vaihteli sameuden lajin mukaan (Nieman ym. 2020), mutta isobassilla väri ei vaikuttanut saaliiseen merkitsevästi (Moraga ym. 2015).</p>
   <p class="small">Raja-arvot: väriluku yli 40 mg Pt/l = humuspitoinen, sameus yli 5 FTU = silminnähden samea (<a href="https://www.ymparisto.fi/sites/default/files/documents/Liite_5__Vedenlaatu_selitys_rajaarvot.pdf" target="_blank">ympäristöhallinnon vedenlaadun selitysliite</a>). Satelliitin näkösyvyys: <a href="https://avoindata.suomi.fi/data/sv/dataset/itameren-ja-suomen-jarvien-paivittainen-nakosyvyysaineisto-sentinel-2-msi-2016-daily-secch-2016" target="_blank">SYKE, Sentinel-2</a>.</p>`;
   const m = $("modal"); m.hidden = false; document.body.style.overflow = "hidden"; $("modalClose").focus();
 }
 function applyClarity(v){ $("clarity").value = v; $("clarity").onchange(); closeLureModal(); toast("Vesityypiksi valittu: "+CLARITY_NAME[v], 3000); }
 function openLureModal(){
   if (!lastLure) return;
-  const L0 = lastLure, sp = $("species").selectedOptions[0].textContent, cl = $("clarity").selectedOptions[0].textContent;
-  const kindsHtml = L0.kinds.map(k=>`<section class="lk"><h3>${LURE_KINDS[k]}</h3><p class="small">${LURE_DESC[k]}</p>`+
-     `<div class="lrow">${L0.cols.map(ck=>`<figure>${lureSVG(k,ck)}<figcaption>${LURE_COLORS[ck].name}</figcaption></figure>`).join("")}</div></section>`).join("")+
+  const L0 = lastLure, sp = $("species").selectedOptions[0].textContent, cl = CLARITY_NAME[$("clarity").value] || $("clarity").selectedOptions[0].textContent;
+  const fig = (k, ck, cap) => `<figure>${lureSVG(k,ck)}<figcaption>${cap}</figcaption></figure>`;
+  const kindsHtml = L0.picks.map((p,i)=>`<section class="lk"><h3>${i+1}. ${LURE_KINDS[p.k]}</h3><p class="small"><b>Miten:</b> ${p.how}. ${LURE_DESC[p.k]}</p>`+
+     `<div class="lrow">${LURE_NOCOLOR[p.k] ? fig(p.k, L0.cols[0], LURE_KINDS[p.k]) : L0.cols.map(ck=>fig(p.k, ck, LURE_COLORS[ck].name)).join("")}</div></section>`).join("")+
      (L0.rig ? `<section class="lk"><h3>Jigirigit</h3><p class="small">${L0.rig.txt}. Jigipään paino on syvyystaulukon mukainen nyrkkisääntö: käytä kevyintä, jolla vielä tuntee pohjan.</p>`+
-       `<div class="lrow">${L0.rig.rigs.filter(k=>k!=="jigi" || !L0.kinds.includes("jigi")).map(k=>`<figure>${lureSVG(k,L0.cols[0])}<figcaption>${LURE_KINDS[k]}</figcaption></figure>`).join("")}</div>`+
+       `<div class="lrow">${L0.rig.rigs.filter(k=>k!=="jigi" || !L0.kinds.includes("jigi")).map(k=>fig(k, L0.cols[0], LURE_KINDS[k])).join("")}</div>`+
        L0.rig.rigs.filter(k=>LURE_DESC[k] && k!=="jigi").map(k=>`<p class="small"><b>${LURE_KINDS[k]}:</b> ${LURE_DESC[k]}</p>`).join("")+`</section>` : "");
+  const own = L0.own ? `<section class="lk"><h3>Omat saaliit</h3><p class="small">${L0.own.size ? `Kirjattujen saaliiden mediaanipituus on ${fmt(L0.own.size.med,0)} cm (${L0.own.size.n} kalaa). Saaliskalan kokoa vastaava viehe on noin ${fmt(L0.own.size.lo,0)}–${fmt(L0.own.size.hi,0)} cm, kun petokalan syömä kala on mediaaniltaan 10–20 % sen omasta pituudesta (Gaeta ym. 2018)${L0.sp==="hauki"?" ja hauelle käytetään vähintään 7,5 cm:n viehettä":""}. ` : ""}${L0.own.top.length ? `Eniten saaliita kirjatuilla vieheillä: ${L0.own.top.map(([k,n])=>`${k} (${n})`).join(", ")}.` : ""}</p></section>` : "";
+  const srcs = L0.src.filter(k=>LURE_SRC[k]).sort((a,b)=>LURE_SRC[a].m.localeCompare(LURE_SRC[b].m)===0 ? 0 : LURE_SRC[a].m==="t" ? -1 : 1);
+  const srcHtml = `<section class="lk"><h3>Perusteet ja lähteet</h3><p class="small">Merkinnät: [t] tutkimus, [k] kalastusoppaan kokemustieto, [a] sovelluksen arvio. Lajin sijainti, syvyys ja uittotapa vaikuttavat saaliiseen enemmän kuin vieheen väri.</p>`+
+    `<ul class="small lsrc">${srcs.map(k=>`<li>[${LURE_SRC[k].m}] ${LURE_SRC[k].txt} <a href="${LURE_SRC[k].url}" target="_blank" rel="noopener">Lähde</a></li>`).join("")}</ul></section>`;
   $("modalBody").innerHTML = `<h2 id="modalTitle" style="margin-top:0">Vieheet: ${sp}, ${cl.toLowerCase()}</h2>`+
-    `<p class="small">Koko ${L0.size}. ${L0.why}</p>`+
+    `<p class="small">Koko ${L0.size}.</p><p class="small">${L0.why}</p>`+
     `<div class="swrow">${L0.cols.map(ck=>`<span class="sw">${swatchSVG(ck)}${LURE_COLORS[ck].name}</span>`).join("")}</div>`+
-    kindsHtml+
+    kindsHtml + own + srcHtml +
     `<p class="small" style="margin-top:12px">Kuvat ovat havainnekuvia, eivätkä ne esitä tiettyjä tuotteita. Värit näyttävät erilaisilta vedessä kuin näytöllä, koska vesi suodattaa valoa.</p>`;
   const m = $("modal"); m.hidden = false; document.body.style.overflow = "hidden"; $("modalClose").focus();
 }
@@ -2259,16 +2452,52 @@ class FastBuckets {
     for (let q=0;q<=n;q++){ const x=a[0]+(b[0]-a[0])*q/n, y=a[1]+(b[1]-a[1])*q/n, k=this.k(Math.floor(x/this.s), Math.floor(y/this.s));
       if (k===last) continue; last=k; let arr=this.m.get(k); if(!arr){arr=[];this.m.set(k,arr);} if (arr[arr.length-1]!==s) arr.push(s); } }
   // fn(item) palauttaa etäisyyden tai Infinity, jos kohde ei kelpaa; palauttaa {item,d} tai null
+  // Renkaasta käydään läpi vain reunaruudut samassa järjestyksessä kuin aiemmin (i kasvava, j kasvava), joten tasatilanteet
+  // ratkeavat samoin ja tulos on sama. Aiempi silmukka kävi jokaisella renkaalla läpi myös sisäruudut ja ohitti ne ehdolla,
+  // jolloin työmäärä kasvoi säteen kolmannessa potenssissa.
   nearest(x,y,maxR,fn){
-    const ci=Math.floor(x/this.s), cj=Math.floor(y/this.s), st=++this.stamp; let best=null;
+    const s=this.s, m=this.m, P=this.p, ci=Math.floor(x/s), cj=Math.floor(y/s), st=++this.stamp; let bi=null, bd=Infinity;
     for (let r=0;r<=maxR;r++){
-      for (let i=ci-r;i<=ci+r;i++) for (let j=cj-r;j<=cj+r;j++){
-        if (r>0 && i>ci-r && i<ci+r && j>cj-r && j<cj+r) continue;   // vain renkaan reunaruudut
-        const a=this.m.get(this.k(i,j)); if(!a) continue;
-        const P=this.p; for (const it of a){ if (it[P]===st) continue; it[P]=st; const d=fn(it); if (d<Infinity && (!best || d<best.d)) best={item:it, d}; } }
-      if (best && best.d <= r*this.s) break;
+      const i0=ci-r, i1=ci+r, j0=cj-r, j1=cj+r;
+      for (let i=i0;i<=i1;i++){
+        const edge = (i===i0 || i===i1), step = edge ? 1 : (j1-j0) || 1, kb=(i+524288)*1048576+524288;
+        for (let j=j0;j<=j1;j+=step){
+          const a=m.get(kb+j); if(!a) continue;
+          for (let q=0;q<a.length;q++){ const it=a[q]; if (it[P]===st) continue; it[P]=st; const d=fn(it); if (d<bd){ bd=d; bi=it; } } } }
+      if (bi!==null && bd <= r*s) break;
     }
-    return best;
+    return bi!==null ? {item:bi, d:bd} : null;
+  }
+}
+/* Pisteindeksi syvyysinterpolointiin. Sama ruutukoko, rengasjärjestys ja lopetusehto kuin FastBuckets-haussa, joten tulos on
+   sama, mutta pisteet ovat tyypitetyissä taulukoissa ja ruudut tiiviinä indeksinä (CSR) ilman Map-hakuja ja merkintöjä.
+   Interpolointi oli analyysin raskain laskentavaihe, koska jokainen vesiruutu hakee kaksi lähintä käyräpistettä. */
+class PtIndex {
+  constructor(pts, size){
+    const n=pts.length; this.s=size; this.n=n;
+    const X=this.X=new Float64Array(n), Y=this.Y=new Float64Array(n), D=this.D=new Float64Array(n), F=this.F=new Uint8Array(n), O=this.O=new Uint8Array(n);
+    let i0=Infinity, j0=Infinity, i1=-Infinity, j1=-Infinity; const bi=new Int32Array(n), bj=new Int32Array(n);
+    for (let q=0;q<n;q++){ const p=pts[q]; X[q]=p[0]; Y[q]=p[1]; D[q]=p[2]; F[q]=p[3]?1:0; O[q]=p[4]?1:0;
+      bi[q]=Math.floor(p[0]/size); bj[q]=Math.floor(p[1]/size); if(bi[q]<i0)i0=bi[q]; if(bi[q]>i1)i1=bi[q]; if(bj[q]<j0)j0=bj[q]; if(bj[q]>j1)j1=bj[q]; }
+    if (!n){ i0=j0=0; i1=j1=-1; }
+    this.i0=i0; this.j0=j0; const W=this.W=i1-i0+1, H=this.H=j1-j0+1;
+    const st=this.st=new Int32Array(Math.max(0,W*H)+1);
+    for (let q=0;q<n;q++) st[(bi[q]-i0)*H+(bj[q]-j0)+1]++;
+    for (let k=1;k<st.length;k++) st[k]+=st[k-1];
+    const fill=st.slice(0, st.length-1), ix=this.ix=new Int32Array(n);
+    for (let q=0;q<n;q++){ const b=(bi[q]-i0)*H+(bj[q]-j0); ix[fill[b]++]=q; }   // vakaa: lisäysjärjestys säilyy ruudun sisällä
+  }
+  // fn(q) palauttaa etäisyyden tai Infinity; palauttaa pisteen indeksin (tai -1) ja etäisyyden kenttiin .bi ja .bd
+  nearest(x,y,maxR,fn){
+    const s=this.s, ci=Math.floor(x/s), cj=Math.floor(y/s), W=this.W, H=this.H, i0=this.i0, j0=this.j0, st=this.st, ix=this.ix; let bi=-1, bd=Infinity;
+    for (let r=0;r<=maxR;r++){
+      for (let i=ci-r;i<=ci+r;i++){ const ii=i-i0; if (ii<0||ii>=W) continue;
+        const edge=(i===ci-r||i===ci+r), step=edge?1:(2*r)||1;
+        for (let j=cj-r;j<=cj+r;j+=step){ const jj=j-j0; if (jj<0||jj>=H) continue; const b=ii*H+jj;
+          for (let t=st[b], te=st[b+1]; t<te; t++){ const q=ix[t]; const d=fn(q); if (d<bd){ bd=d; bi=q; } } } }
+      if (bi>=0 && bd <= r*s) break;
+    }
+    this.bi=bi; this.bd=bd; return bi;
   }
 }
 // Täyttää puuttuvat arvot naapureista kahdella läpikäynnillä (etäisyysmuunnos): kukin ruutu kokeilee naapuriensa
@@ -2341,6 +2570,48 @@ async function cacheFind(prefix, b, maxAgeMs){
     if (+s<=b.getSouth() && +w<=b.getWest() && +n>=b.getNorth() && +e>=b.getEast() && (!hit || tt>hit.t)) hit = {k, t:tt}; }
   if (!hit) return null; const v = await cache.get(hit.k); return v ? {data:v, ageMin:Math.round((now-hit.t)/60000)} : null;
 }
+/* Osittainen välimuisti. Aiemmin välimuistia käytettiin vain, jos yksi tallennettu haku kattoi koko analyysialueen, joten
+   kartan pieni siirto haki kaiken uudelleen. Nyt alue jaetaan 8 × 8 osaan, ja osa on katettu, jos jokin tallennettu haku
+   sisältää sen kokonaan. Puuttuvasta osasta haetaan vain sen rajaama suorakulmio, ja tulokset yhdistetään (päällekkäiset
+   kohteet poistetaan tunnisteen perusteella). Jos katettuna on alle 30 %, haetaan koko alue kuten ennen. */
+async function cacheCover(prefix, b, maxAgeMs){
+  const now = Date.now(), S=b.getSouth(), W=b.getWest(), N=b.getNorth(), E=b.getEast();
+  const ent = [];
+  for (const k of (await cache.keys())){ const ks = String(k); if (!ks.startsWith(prefix+"|")) continue;
+    const a = ks.split("|"), t=+a[1], s=+a[2], w=+a[3], n=+a[4], e=+a[5];
+    if (now-t > maxAgeMs){ cache.del(k); continue; }
+    if (n<S || s>N || e<W || w>E) continue; ent.push({k, t, s, w, n, e}); }
+  ent.sort((p,q)=>q.t-p.t);
+  const full = ent.find(q=>q.s<=S && q.w<=W && q.n>=N && q.e>=E);
+  if (full) return {parts:[full], missing:null, frac:1};
+  const G = 8, dy=(N-S)/G, dx=(E-W)/G; let nMiss=0, ms=Infinity, mw=Infinity, mn=-Infinity, me=-Infinity; const used = new Set();
+  for (let i=0;i<G;i++) for (let j=0;j<G;j++){ const cs=S+i*dy, cn=cs+dy, cw=W+j*dx, ce=cw+dx;
+    const q = ent.find(q=>q.s<=cs && q.n>=cn && q.w<=cw && q.e>=ce);
+    if (q){ used.add(q); continue; } nMiss++; ms=Math.min(ms,cs); mn=Math.max(mn,cn); mw=Math.min(mw,cw); me=Math.max(me,ce); }
+  return {parts:[...used], missing: nMiss ? L.latLngBounds([ms,mw],[mn,me]) : null, frac: 1-nMiss/(G*G)};
+}
+const INFLIGHT = {};
+function featKey(f){ return f.id!=null ? String(f.id) : JSON.stringify(f.properties||{}).slice(0,200)+"|"+JSON.stringify(f.geometry && f.geometry.coordinates).slice(0,200); }
+function mergeFeat(list){ const seen=new Set(), out=[]; for (const r of list) for (const f of (r && r.features)||[]){ const k=featKey(f); if (seen.has(k)) continue; seen.add(k); out.push(f); } return out; }
+function mergeOsm(list){ const seen=new Set(), out=[]; for (const r of list) for (const el of (r && r.elements)||[]){ const k=el.type+el.id; if (seen.has(k)) continue; seen.add(k); out.push(el); } return {elements:out}; }
+/* Yhteinen lataus: käytetään välimuistia, haetaan vain puuttuva osa ja odotetaan käynnissä olevaa esihakua, jos se kattaa
+   alueen. fetchFn(pb) palauttaa {data, store}; mergeFn yhdistää osat. */
+async function coverLoad(prefix, b, maxAgeMs, fetchFn, mergeFn){
+  const inf = INFLIGHT[prefix];
+  if (inf && inf.pb.s<=b.getSouth() && inf.pb.w<=b.getWest() && inf.pb.n>=b.getNorth() && inf.pb.e>=b.getEast()){ try { await inf.p; } catch(e){} }
+  const cov = await cacheCover(prefix, b, maxAgeMs);
+  const getParts = async ps => (await Promise.all(ps.map(q=>cache.get(q.k)))).filter(Boolean);
+  if (!cov.missing){ const parts = await getParts(cov.parts); if (parts.length){ const r = mergeFn(parts); r._cached = Math.round((Date.now()-Math.min(...cov.parts.map(q=>q.t)))/60000); return r; } }
+  const usePart = cov.parts.length>0 && cov.frac>=0.3 && cov.missing;
+  // puuttuvan osan reunavara suhteessa koko alueeseen, jotta seuraava pieni siirto osuu välimuistiin
+  const padM = (m, fy, fx) => { const r=v=>Math.round(v*1e4)/1e4; return {s:r(m.getSouth()-fy), w:r(m.getWest()-fx), n:r(m.getNorth()+fy), e:r(m.getEast()+fx)}; };
+  const pb = usePart ? padM(cov.missing, (b.getNorth()-b.getSouth())*0.15, (b.getEast()-b.getWest())*0.15) : padBounds(b);
+  const run = (async () => { const f = await fetchFn(pb); if (f.store) await cacheStore(prefix, pb, f.data); return f.data; })();
+  INFLIGHT[prefix] = {pb, p: run};
+  let fresh; try { fresh = await run; } finally { if (INFLIGHT[prefix] && INFLIGHT[prefix].p===run) delete INFLIGHT[prefix]; }
+  if (!usePart) return fresh;
+  const parts = await getParts(cov.parts); const r = mergeFn([...parts, fresh]); r._partial = Math.round(cov.frac*100); return r;
+}
 async function cacheStore(prefix, bb, data){
   const ks = (await cache.keys()).filter(k=>String(k).startsWith(prefix+"|")).sort();
   while (ks.length >= 12) await cache.del(ks.shift());
@@ -2354,9 +2625,9 @@ function padBounds(b, f=.15){
 
 // private.coffee on kumi.systems-palvelun nykyinen osoite (OSM Wiki, Overpass API, luettu 12.11.2026); vanha osoite jää viimeiseksi varalle
 const OVERPASS = ["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
-async function loadOSM(b){
-  const c = await cacheFind("osm4", b, 14*24*3600e3); if (c) return {...c.data, _cached:c.ageMin};
-  const pb = padBounds(b); const bb = `${pb.s},${pb.w},${pb.n},${pb.e}`;
+async function loadOSM(b){ return coverLoad("osm4", b, 14*24*3600e3, async pb => ({data: await fetchOSM(pb), store:true}), mergeOsm); }
+async function fetchOSM(pb){
+  const bb = `${pb.s},${pb.w},${pb.n},${pb.e}`;
   const q = `[out:json][timeout:60];(way["natural"="water"](${bb});relation["natural"="water"](${bb});way["waterway"="riverbank"](${bb});way["natural"="coastline"](${bb});way["waterway"~"^(river|stream)$"](${bb});node["natural"~"^(rock|stone|shoal|reef)$"](${bb});node["seamark:type"="rock"](${bb});way["natural"~"^(shoal|reef)$"](${bb});way["natural"="wetland"](${bb});relation["natural"="wetland"](${bb});way["man_made"~"^(pier|breakwater|groyne)$"](${bb});way["leisure"="marina"](${bb});way["bridge"="yes"]["highway"](${bb});way["bridge"="yes"]["railway"](${bb});node["waterway"~"^(rapids|weir|dam|waterfall)$"](${bb});node["leisure"~"^(slipway|fishing)$"](${bb});way["leisure"~"^(slipway|fishing)$"](${bb});way["waterway"~"^(rapids|weir|dam)$"](${bb}););out geom;`;
   let lastErr;
   // Varmistettu pyyntö: jos palvelin ei vastaa 4 sekunnissa tai antaa virheen, kysytään rinnalla seuraavalta (kolmas
@@ -2372,11 +2643,11 @@ async function loadOSM(b){
     const bad = e=>{ lastErr=e; fails++; if (fails>=OVERPASS.length){ if(!done) reject(lastErr); } else next(); };
     next(); setTimeout(next, 4000); setTimeout(next, 12000);
   });
-  cacheStore("osm4", pb, j); return j;
+  return j;
 }
 async function loadMmlDepth(b, key){
-  const c = await cacheFind("mml", b, 30*24*3600e3); if (c) return {...c.data, _cached:c.ageMin};
-  const r = await loadMmlDepthNet(padBounds(b), key); if (r.features.length || r.ok) cacheStore("mml", r.bb, {features:r.features, note:r.note}); return r;
+  return coverLoad("mml", b, 30*24*3600e3, async pb => { const r = await loadMmlDepthNet(pb, key); return {data:{features:r.features, note:r.note}, store: !!(r.features.length || r.ok)}; },
+    parts => ({features: mergeFeat(parts), note: parts[parts.length-1].note}));
 }
 async function loadMmlDepthNet(pb, key){
   const base = "https://avoin-paikkatieto.maanmittauslaitos.fi/maastotiedot/features/v1";
@@ -2405,13 +2676,15 @@ function swapIfLatLon(features){
   return features;
 }
 async function loadSykeDepth(b){
-  const c = await cacheFind("syke", b, 30*24*3600e3); if (c) return {...c.data, _cached:c.ageMin};
-  const pb = padBounds(b), feats=[];
+  return coverLoad("syke", b, 30*24*3600e3, async pb => ({data: await fetchSykeDepth(pb), store:true}),
+    parts => { const f = mergeFeat(parts); return {features:f, note:`SYKE järvien syvyysaineisto: ${f.length} kohdetta`}; });
+}
+async function fetchSykeDepth(pb){
+  const feats=[];
   const types = ["EL.ContourLine","EL.SpotElevation"];
   const res = await Promise.all(types.map(t=>fetchJSON(`${SYKE_BASE}/wfs?service=WFS&version=1.0.0&request=GetFeature&typeName=inspire_el:${t}&outputFormat=application/json&srsName=EPSG:4326&maxFeatures=20000&bbox=${pb.w},${pb.s},${pb.e},${pb.n},EPSG:4326`, {}, 60000)));
   res.forEach((j,k)=>swapIfLatLon(j.features||[]).forEach(f=>{ f._col=types[k]; feats.push(f); }));
-  const r = {features:feats, note:`SYKE järvien syvyysaineisto: ${feats.length} kohdetta`};
-  cacheStore("syke", pb, r); return r;
+  return {features:feats, note:`SYKE järvien syvyysaineisto: ${feats.length} kohdetta`};
 }
 // syvyysominaisuuden valinta: tarkat nimet ensin, jotta järven keski- tai maksimisyvyyttä ei käytetä käyrän arvona
 function depthProp(props){
@@ -2504,7 +2777,7 @@ async function trafTypes(){
   if (trafTypesCache) return trafTypesCache;
   const base = $("trafWfs").value.trim();
   try { const c = JSON.parse(store.get("kp_traftypes")||"null"); if (c && c.base===base && Date.now()-c.t < 30*86400e3) return (trafTypesCache = c.names); } catch(e){}
-  const txt = await fetchText(base+(base.includes("?")?"&":"?")+"service=WFS&request=GetCapabilities");
+  const txt = await fetchText(base+(base.includes("?")?"&":"?")+"service=WFS&request=GetCapabilities", 10000);
   const xml = new DOMParser().parseFromString(txt,"text/xml");
   trafTypesCache = [...xml.getElementsByTagName("*")].filter(e=>e.localName==="FeatureType").map(ft=>{ const n=[...ft.children].find(c=>c.localName==="Name"); return n?n.textContent:null; }).filter(Boolean);
   if (trafTypesCache.length) store.set("kp_traftypes", JSON.stringify({base, t:Date.now(), names:trafTypesCache}));
@@ -2526,15 +2799,18 @@ async function trafGet(base, t, w, s_, e, n, depth, acc){
   for (const f of swapIfLatLon(fs)){ const id = f.id || JSON.stringify(f.geometry && f.geometry.coordinates && f.geometry.coordinates[0]); if (acc.seen.has(id)) continue; acc.seen.add(id); f._col=t; acc.feats.push(f); }
 }
 async function loadTrafLines(b){
-  const c = await cacheFind("trafl2", b, 30*24*3600e3); if (c) return {...c.data, _cached:c.ageMin};
+  return coverLoad("trafl2", b, 30*24*3600e3, fetchTrafLines,
+    parts => { const f = mergeFeat(parts); return {features:f, note:`Traficomin merikartan syvyystiedot: ${f.length} kohdetta`+(parts.some(q=>/osa alueesta jäi/.test(q.note||""))?" ⚠ osa alueesta jäi hakematta":"")}; });
+}
+async function fetchTrafLines(pb){
   const base = $("trafWfs").value.trim(), names = await trafTypes();
   const want = names.filter(n=>/depthcontour|sounding|syvyyskayr|syvyyspist/i.test(n));
-  if (!want.length) return {features:[], note:"Traficomin WFS:stä ei löytynyt syvyyskäyrä- tai syvyyspistetasoa ("+names.length+" tasoa)."};
-  const pb = padBounds(b), acc = {feats:[], seen:new Set(), split:0, truncated:false, failed:0, timedOut:false, deadline:Date.now()+TRAF_BUDGET};
+  if (!want.length) return {data:{features:[], note:"Traficomin WFS:stä ei löytynyt syvyyskäyrä- tai syvyyspistetasoa ("+names.length+" tasoa)."}, store:false};
+  const acc = {feats:[], seen:new Set(), split:0, truncated:false, failed:0, timedOut:false, deadline:Date.now()+TRAF_BUDGET};
   await Promise.all(want.map(t=>trafGet(base, t, pb.w, pb.s, pb.e, pb.n, 0, acc)));
   const partial = acc.truncated || acc.failed || acc.timedOut;
   const r = {features:acc.feats, note:`Traficomin merikartan syvyystiedot (${want.join(", ")}): ${acc.feats.length} kohdetta`+(acc.split?`, haettu ${acc.split} jaettuna osana`:"")+(partial?" ⚠ osa alueesta jäi hakematta (aikaraja tai hakuraja), zoomaa lähemmäs":"")};
-  if (!partial) cacheStore("trafl2", pb, r); return r;
+  return {data:r, store:!partial};
 }
 async function loadTrafDepth(b){
   const base = $("trafWfs").value.trim(); let type = $("trafType").value.trim();
@@ -2552,9 +2828,21 @@ function numProp(props, re){
   return null;
 }
 
-/* ---------- edistymisympyrä ---------- */
-// Vaiheiden kestot opitaan aiemmista ajoista (liukuva keskiarvo). Ensimmäisellä kerralla käytetään oletuksia.
-const PHASES = {fetch:["Aineistojen haku",15], grid:["Ruudukon laskenta",2], traf:["Traficom-syvyysalueet",6], score:["Pisteytys",1]};
+/* ---------- edistymisympyrä ja aika-arvio ----------
+   Aiempi arvio oli vaiheiden kestojen summa. Aineistojen haku kuitenkin vaihtelee eniten (välimuisti vai verkko, hidas
+   palvelin), ja syvyysaineistoa odotettiin ruudukkovaiheen sisällä, joten opittu ruudukon kesto sekoitti laskennan ja
+   odotuksen. Nyt arvio lasketaan erikseen
+   1) jokaiselle haulle: opittu kesto palvelukohtaisesti erikseen välimuistista ja verkosta (ennakkotarkistus kertoo,
+      onko alue jo välimuistissa); jos haku kestää yli odotetun, jäljellä oleva aika arvioidaan puoleksi jo kuluneesta,
+      enintään haun aikarajaan asti
+   2) laskentavaiheille (ruudukko, syvyys ja pohjan muodot, pisteytys) ilman odotusaikaa.
+   Ruudukko lasketaan samaan aikaan kun syvyysaineistoa vielä haetaan, joten jäljellä oleva aika on
+   max(sää ja vesialueet + ruudukko, syvyyshaut) + syvyysvaihe + pisteytys. Näytetty arvio saa kasvaa enintään 0,5 s
+   kerrallaan, jotta luku ei hypi, ja prosentti ei koskaan pienene. Opitut kestot tallennetaan laitteelle (kp_eta3). */
+const PH_LABEL = {fetch:"Aineistojen haku", grid:"Ruudukon laskenta", depth:"Syvyys ja pohjan muodot", score:"Pisteytys"};
+const NET_DEF = {"sää":1.5, OSM:5, SYKE:4, MML:4, Traficom:6, "Traficom alueet":5, VELMU:4, EMODnet:4};
+const NET_TO = {"sää":30, OSM:60, SYKE:60, MML:60, Traficom:30, "Traficom alueet":20, VELMU:15, EMODnet:12};
+const CPU_DEF = {grid:1.5, depth:1.0, score:0.6};
 const prog = (() => {
   const el = document.createElement("div"); el.id="prog";
   el.innerHTML = `<div class="box"><button id="progX" title="Keskeytä analyysi" aria-label="Keskeytä analyysi">✕</button><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--line)" stroke-width="7"/>
@@ -2562,32 +2850,49 @@ const prog = (() => {
     <text id="progPct" x="32" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">0%</text></svg>
     <div class="pt"><b id="progPhase">Aloitetaan…</b><br><span id="progTime"></span></div></div>`;
   map.getContainer().appendChild(el);
-  let hist={}; try { hist = JSON.parse(store.get("kp_phase2")||"{}"); } catch(e){}
-  let plan=[], idx=-1, t0=0, tPhase=0, timer=null, learned=false, lbl=null;
-  const exp = k => hist[k] || PHASES[k][1];
+  let H = {net:{}, cpu:{}}; try { const h = JSON.parse(store.get("kp_eta3")||"null"); if (h && h.net && h.cpu) H = h; } catch(e){}
+  let plan=[], idx=-1, t0=0, tPh=0, timer=null, lbl=null, net=new Map(), wait=0, waitT=null, shown=null, maxFrac=0, lastDraw=0;
+  const ema = (o,k,v) => { o[k] = o[k]!=null ? o[k]*0.6+v*0.4 : v; };
+  const expNet = (n,c) => c ? (H.net[n+"|c"]!=null ? H.net[n+"|c"] : 0.4) : (H.net[n+"|n"]!=null ? H.net[n+"|n"] : (NET_DEF[n]||4));
+  const expCpu = k => H.cpu[k]!=null ? H.cpu[k] : (CPU_DEF[k]||1);
+  const learned = () => Object.keys(H.cpu).length>0;
+  function netRem(only){ const now=performance.now(); let m=0;
+    for (const [n,q] of net){ if (only && !only.includes(n)) continue; const el=(now-q.t)/1000;
+      const r = el < q.exp ? q.exp-el : Math.min(Math.max(0.5, q.to-el), Math.max(1, el*0.5)); if (r>m) m=r; }
+    return m; }
+  function phEl(){ const now=performance.now(); return (now-tPh)/1000 - (plan[idx]==="depth" ? wait + (waitT ? (now-waitT)/1000 : 0) : 0); }
+  function cpuLeft(k){ const i=plan.indexOf(k); if (i<0 || i<idx) return 0; if (i===idx) return Math.max(0.1, expCpu(k)-Math.max(0, phEl())); return expCpu(k); }
+  function estimate(){ const cur=plan[idx];
+    // ennen kuin haut on kirjattu (välimuistin ennakkotarkistus kesken), oletetaan vesialueiden verkkohaku
+    if (cur==="fetch" && !net.size && plan.length>1) return Math.max(0.5, expNet("OSM", false)-phEl()) + cpuLeft("grid") + cpuLeft("depth") + cpuLeft("score");
+    if (cur==="fetch") return Math.max(netRem(["sää","OSM"]) + cpuLeft("grid"), netRem()) + cpuLeft("depth") + cpuLeft("score");
+    if (cur==="grid") return Math.max(cpuLeft("grid"), netRem()) + cpuLeft("depth") + cpuLeft("score");
+    if (cur==="depth") return netRem() + cpuLeft("depth") + cpuLeft("score");
+    if (cur==="score") return cpuLeft("score");
+    return netRem(); }
   function draw(){
-    const now=performance.now(), el1=(now-tPhase)/1000;
-    let done=0, total=0; plan.forEach((k,i)=>{ total+=exp(k); if(i<idx) done+=exp(k); });
-    const cur = plan[idx]; const curExp = cur?exp(cur):0;
-    const within = cur ? Math.min(el1, curExp*0.95) : 0;
-    const frac = total ? (done+within)/total : 0;
-    let rem = 0; plan.forEach((k,i)=>{ if(i>idx) rem+=exp(k); }); rem += Math.max(curExp-el1, 0);
-    const over = cur && el1>curExp;
-    $("progArc").setAttribute("stroke-dashoffset", (169.6*(1-frac)).toFixed(1));
-    $("progPct").textContent = Math.round(frac*100)+"%";
-    $("progPhase").textContent = cur ? (lbl||PHASES[cur][0])+" ("+(idx+1)+"/"+plan.length+")" : "";
-    $("progTime").textContent = "Kulunut "+Math.round((now-t0)/1000)+" s · "+
-      (over ? "vaihe kestää arvioitua pidempään" : "jäljellä noin "+Math.max(1,Math.round(rem))+" s"+(learned?"":" (alustava arvio)"));
+    const now=performance.now(), cur=plan[idx]; const rem=estimate(), dt=lastDraw ? (now-lastDraw)/1000 : 0; lastDraw=now;
+    shown = shown==null ? rem : (rem < shown ? rem : Math.min(rem, shown + Math.max(0.5, dt)));
+    const el=(now-t0)/1000; maxFrac = Math.max(maxFrac, Math.min(0.99, el/(el+shown+0.001)));
+    $("progArc").setAttribute("stroke-dashoffset", (169.6*(1-maxFrac)).toFixed(1));
+    $("progPct").textContent = Math.round(maxFrac*100)+"%";
+    $("progPhase").textContent = cur ? (lbl||PH_LABEL[cur]||cur)+" ("+(idx+1)+"/"+plan.length+")" : "";
+    $("progTime").textContent = "Kulunut "+Math.round(el)+" s · "+(shown<1 ? "jäljellä alle 1 s" : "jäljellä noin "+Math.round(shown)+" s")+(learned()?"":" (alustava arvio)");
   }
+  function learnPhase(){ if (idx<0 || !plan[idx] || plan[idx]==="fetch") return; const d=phEl(); if (d>0 && d<120) ema(H.cpu, plan[idx], d); }
   return {
-    start(p){ plan=p; idx=-1; lbl=null; t0=tPhase=performance.now(); learned=Object.keys(hist).length>0; el.style.display="flex"; clearInterval(timer); timer=setInterval(draw,250); },
-    phase(k){ lbl=null; const now=performance.now(); if(idx>=0 && plan[idx]) { const d=(now-tPhase)/1000; const o=plan[idx]; hist[o]= hist[o] ? hist[o]*0.6+d*0.4 : d; }
-      const j=plan.indexOf(k); idx = j>=0 ? j : idx; tPhase=now; draw(); return new Promise(r=>setTimeout(r,30)); },
+    start(p){ plan=p.slice(); idx=-1; lbl=null; net.clear(); wait=0; waitT=null; shown=null; maxFrac=0; lastDraw=0; t0=tPh=performance.now(); el.style.display="flex"; clearInterval(timer); timer=setInterval(draw,250); },
+    phase(k){ lbl=null; learnPhase(); const j=plan.indexOf(k); idx = j>=0 ? j : idx; tPh=performance.now(); wait=0; waitT=null; draw(); return new Promise(r=>setTimeout(r,30)); },
     label(t){ lbl=t; },
-    insert(k){ if(!plan.includes(k)) plan.splice(plan.length-1,0,k); draw(); },
-    skip(k){ const j=plan.indexOf(k); if(j>idx){ plan.splice(j,1); } draw(); },
-    end(ok){ if(ok && idx>=0 && plan[idx]){ const d=(performance.now()-tPhase)/1000; const o=plan[idx]; hist[o]= hist[o]? hist[o]*0.6+d*0.4 : d; }
-      store.set("kp_phase2", JSON.stringify(hist)); clearInterval(timer); el.style.display="none"; }
+    // haku alkaa: cached = ennakkotarkistuksen mukaan alue on välimuistissa
+    // uusi haku on uutta tietoa, joten näytetty arvio saa korjautua kerralla (myös ylöspäin)
+    netStart(n, cached){ net.set(n, {t:performance.now(), exp:expNet(n, !!cached), to:NET_TO[n]||30, cached:!!cached}); shown=null; draw(); },
+    // haku päättyi: ok = onnistui, cached = vastaus tuli välimuistista; vain onnistuneet haut opetetaan
+    netEnd(n, ok, cached){ const q=net.get(n); if (!q) return; net.delete(n); const d=(performance.now()-q.t)/1000;
+      if (ok && d<120) ema(H.net, n+"|"+(cached?"c":"n"), d); },
+    waitStart(){ if (!waitT) waitT=performance.now(); },
+    waitEnd(){ if (waitT){ wait += (performance.now()-waitT)/1000; waitT=null; } },
+    end(ok){ if (ok) learnPhase(); try { store.set("kp_eta3", JSON.stringify(H)); } catch(e){} clearInterval(timer); el.style.display="none"; net.clear(); }
   };
 })();
 
@@ -3454,7 +3759,7 @@ function emodSample(g, lat, lon){
 }
 
 /* ---------- analyysi ---------- */
-const APP_VERSION = "2026-11-21d";
+const APP_VERSION = "2026-11-26b";
 $("appVer").textContent = "Versio "+APP_VERSION;
 /* GitHub-päivityslinkit: käyttäjä ja repository päätellään GitHub Pages -osoitteesta (käyttäjä.github.io/repo). */
 (function(){
@@ -3482,19 +3787,23 @@ async function analyze(my){
   const lat0=c0.lat, lon0=c0.lng, P = makeProj(lat0, lon0);
   const key = $("mmlKey").value.trim();
   const full = z>=13;
-  const plan = ["fetch"]; if (full){ plan.push("grid"); if(!useMml && !useSyke && useTraf) plan.push("traf"); plan.push("score"); }
-  prog.start(plan); await ph("fetch");
+  const plan = ["fetch"]; if (full) plan.push("grid","depth","score");
+  // ennakkotarkistus ennen edistymisikkunaa: onko alue jo välimuistissa (vain avainten läpikäynti, nopea); käytetään aika-arvioon
+  const preHit = async (pfx, age) => { try { return !(await cacheCover(pfx, b, age)).missing; } catch(e){ return false; } };
+  const [hO, hM, hS, hT] = full ? await Promise.all([preHit("osm4",14*864e5), useMml?preHit("mml",30*864e5):false, useSyke?preHit("syke",30*864e5):false, useTraf?preHit("trafl2",30*864e5):false]) : [];
+  chk(); prog.start(plan); await ph("fetch");
   // haut rinnakkain: kokonaisaika = hitaimman haun kesto, ei summa
   const timing = {}; const pending = new Set();
-  const timed = (name, p) => { const t=performance.now(); pending.add(name); prog.label("Haetaan: "+[...pending].join(", "));
-    return p.then(v=>({ok:true,v}), e=>({ok:false,e})).then(r=>{ timing[name]=(performance.now()-t)/1000; pending.delete(name);
+  // crit = analyysi odottaa hakua (mukana aika-arviossa); taustahaut (vedenlaatu, esiintyminen) eivät viivästytä tulosta
+  const timed = (name, p, crit, cached) => { const t=performance.now(); pending.add(name); prog.label("Haetaan: "+[...pending].join(", ")); if (crit) prog.netStart(name, cached);
+    return p.then(v=>({ok:true,v}), e=>({ok:false,e})).then(r=>{ timing[name]=(performance.now()-t)/1000; pending.delete(name); if (crit) prog.netEnd(name, r.ok, r.ok && r.v && (r.v._cached!=null));
       prog.label(pending.size ? "Haetaan: "+[...pending].join(", ") : "Haut valmiit"); return r; }); };
   say(full ? "Haetaan sää, vesialueet"+(useSyke||useMml?" ja syvyyskäyrät":"")+" rinnakkain…" : "Haetaan säätietoja…");
-  const pW = timed("sää", loadWeather(c0.lat, c0.lng));
-  const pO = full ? timed("OSM", loadOSM(b)) : null;
-  const pM = full && useMml ? timed("MML", loadMmlDepth(b, key)) : null;
-  const pS = full && useSyke ? timed("SYKE", loadSykeDepth(b)) : null;
-  const pT = full && useTraf ? timed("Traficom", loadTrafLines(b)) : null;
+  const pW = timed("sää", loadWeather(c0.lat, c0.lng), true, false);
+  const pO = full ? timed("OSM", loadOSM(b), true, hO) : null;
+  const pM = full && useMml ? timed("MML", loadMmlDepth(b, key), true, hM) : null;
+  const pS = full && useSyke ? timed("SYKE", loadSykeDepth(b), true, hS) : null;
+  const pT = full && useTraf ? timed("Traficom", loadTrafLines(b), true, hT) : null;
   const pV = full ? timed("VESLA", loadVesla(b, lat0, lon0)) : null;
   const pOcc = full ? timed("esiintyminen", loadOccurrence(lat0, lon0)) : null;
   const pSD = full ? timed("näkösyvyys", Promise.race([loadSykeSecchi(lat0, lon0), new Promise(r=>setTimeout(()=>r(null), 12000))])) : null;
@@ -3506,7 +3815,7 @@ async function analyze(my){
   const rO = await pO; chk();
   if (!rO.ok){ report(); say("⚠ OSM-haku epäonnistui: "+rO.e.message); toast("Vesialueiden haku epäonnistui ("+rO.e.message+"). Yritä hetken päästä uudelleen."); return; }
   const osm = rO.v;
-  if (osm._cached!=null) say(`OSM: välimuistista (${osm._cached} min vanha)`);
+  if (osm._cached!=null) say(`OSM: välimuistista (${osm._cached} min vanha)`); else if (osm._partial!=null) say(`OSM: ${osm._partial} % alueesta välimuistista, puuttuva osa haettu`);
   // rakenna vesirenkaat, rantasegmentit ja jokisuut
   const waterRings=[], coastSegs=[], segs=[], streams=[], rocks=[], named=[];
   // elinympäristöpiirteet OSM:stä: kosteikot ja ruovikot (kasvillisuus), laiturit, aallonmurtajat, satamat ja sillat
@@ -3590,28 +3899,31 @@ async function analyze(my){
   if (mouths.length) cells.forEach(c=>{ if(c.water) for(const m of mouths){ const d=Math.hypot(c.x-m[0],c.y-m[1]); if(d<c.mouthD) c.mouthD=d; } });
 
   // syvyys
+  await ph("depth");
+  // odotus syvyysaineistoon erotetaan laskenta-ajasta, jotta aika-arvio oppii laskennan keston oikein
+  const waitNet = async (name, pr) => { prog.netStart(name, false); prog.waitStart(); try { const v = await pr; prog.netEnd(name, true, v && v._cached!=null); return v; } catch(e){ prog.netEnd(name, false); throw e; } finally { prog.waitEnd(); } };
   let depthSrc = null;
   // omat luotaukset (kaikuluotaimen lokit, GPX, NMEA, CSV, käsin syötetyt) analyysialueelta
   const sndPts = await soundingsInBounds(b, P);
   if (sndPts.length) say(`Omia luotauksia alueella ${sndPts.length} (harvennettu noin 5 m välein).`);
   const interpolate = (pts, label) => {
     segsN.forEach(s=>{ const L=Math.hypot(s[1][0]-s[0][0], s[1][1]-s[0][1]); const n=Math.max(1,Math.floor(L/(cell))); for(let k=0;k<n;k++){ const t=k/n; pts.push([s[0][0]+t*(s[1][0]-s[0][0]), s[0][1]+t*(s[1][1]-s[0][1]), 0]); } });
-    const pb = new FastBuckets(cell*3); pts.forEach(p=>pb.addPt(p[0],p[1],p));
+    const pb = new PtIndex(pts, cell*3), PX=pb.X, PY=pb.Y, PD=pb.D, PF=pb.F, PO=pb.O;
     // Käyräinterpolointi: lähin käyräpiste p1 ja lähin eriarvoinen piste p2 vastakkaisella puolella (kulma > 90°).
     // Syvyys kasvaa lineaarisesti p1:stä p2:een. Jos vastakkaiselta puolelta ei löydy eriarvoista pistettä
     // (esim. suljetun käyrän sisällä), syvyys on p1:n arvo, jolloin kohouman laki jää tasaiseksi eikä painu syvemmäksi.
     // Tämä välttää painotetun keskiarvon (IDW) porrasmaiset tasanteet, jotka näkyisivät virheellisinä kohoumina.
     // Omat luotaukset (5. alkio = 1) ohittavat käyräpisteet: jos luotaus on alle 25 m päässä, sitä käytetään suoraan.
     let unresolved = 0;
-    cells.forEach(c=>{ if(!c.water) return;
-      const a = pb.nearest(c.x,c.y,8, p=>Math.hypot(p[0]-c.x,p[1]-c.y));
-      if (!a){ unresolved++; return; }
-      const P1=a.item, d1=a.d, dx1=P1[0]-c.x, dy1=P1[1]-c.y;
-      const b2 = pb.nearest(c.x,c.y,8, q=>{ if (Math.abs(q[2]-P1[2])<=0.05) return Infinity;
-        if (P1[3]) return q[3] ? Infinity : Math.hypot(q[0]-c.x,q[1]-c.y);
-        return ((q[0]-c.x)*dx1 + (q[1]-c.y)*dy1) < 0 ? Math.hypot(q[0]-c.x,q[1]-c.y) : Infinity; });
-      c.depth = (b2 && d1>0.5) ? P1[2] + (b2.item[2]-P1[2])*d1/(d1+b2.d) : P1[2]; c._d1 = d1;
-      c.src = (P1[4] && d1<=25) ? "oma luotaus" : label+" (interpoloitu)"; });
+    for (const c of cells){ if(!c.water) continue; const cx0=c.x, cy0=c.y;
+      const p1 = pb.nearest(cx0,cy0,8, q=>Math.hypot(PX[q]-cx0,PY[q]-cy0));
+      if (p1<0){ unresolved++; continue; }
+      const d1=pb.bd, dx1=PX[p1]-cx0, dy1=PY[p1]-cy0, z1=PD[p1], f1=PF[p1];
+      const p2 = pb.nearest(cx0,cy0,8, q=>{ if (Math.abs(PD[q]-z1)<=0.05) return Infinity;
+        if (f1) return PF[q] ? Infinity : Math.hypot(PX[q]-cx0,PY[q]-cy0);
+        return ((PX[q]-cx0)*dx1 + (PY[q]-cy0)*dy1) < 0 ? Math.hypot(PX[q]-cx0,PY[q]-cy0) : Infinity; }), d2=pb.bd;
+      c.depth = (p2>=0 && d1>0.5) ? z1 + (PD[p2]-z1)*d1/(d1+d2) : z1; c._d1 = d1;
+      c.src = (PO[p1] && d1<=25) ? "oma luotaus" : label+" (interpoloitu)"; }
     if (unresolved){ for (let pass=0; pass<3; pass++) for (let j=0;j<ny;j++) for (let i=0;i<nx;i++){ const c=cells[j*nx+i]; if(!c.water || c.depth!=null) continue;
       for (const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){ const ii=i+di, jj=j+dj; if(ii<0||jj<0||ii>=nx||jj>=ny) continue; const n=cells[jj*nx+ii]; if(n.water && n.depth!=null){ c.depth=n.depth; c.src=label+" (interpoloitu, kaukana mittauksista)"; break; } } } }
   };
@@ -3625,8 +3937,8 @@ async function analyze(my){
     prog.label("Odotetaan syvyysaineistoa: "+src.name);
     if (src.name==="SYKE" && anyMml) continue;
     try {
-      const rM = await src.p; chk(); if (!rM.ok) throw rM.e;
-      const r = rM.v; say(r.note + (r._cached!=null ? ` (välimuistista, ${r._cached} min vanha)` : ""));
+      prog.waitStart(); let rM; try { rM = await src.p; } finally { prog.waitEnd(); } chk(); if (!rM.ok) throw rM.e;
+      const r = rM.v; say(r.note + (r._cached!=null ? ` (välimuistista, ${r._cached} min vanha)` : r._partial!=null ? ` (${r._partial} % välimuistista, puuttuva osa haettu)` : ""));
       const pts=[]; let propKey=null;
       for (const f of r.features){ const np = depthProp(f.properties); if(!np) continue; propKey=np.k; const d=Math.abs(np.v);
         const g=f.geometry; if(!g) continue; const add=(ll)=>{ const [x,y]=P.fwd(ll[1],ll[0]); pts.push([x,y,d,1]); };  // 4. alkio 1 = yksittäinen syvyyspiste
@@ -3659,12 +3971,11 @@ async function analyze(my){
     say("✓ "+depthSrc+" (virallista syvyysaineistoa ei saatu)");
   }
   // syvyysalueet haetaan vain, jos Traficomin palvelu vastasi käyrähakuun; muuten odotettaisiin turhaan toista aikarajaa
-  if (!depthSrc && $("useTrafDepth").checked && !trafFailed) prog.insert("traf");
   if (!depthSrc && $("useTrafDepth").checked && !trafFailed){
-    await ph("traf");
+    prog.label("Haetaan Traficomin syvyysalueet");
     say("Haetaan Traficomin syvyysalueet…");
     try {
-      const tT=performance.now(); let r; try { r = await loadTrafDepth(b); chk(); } finally { timing["Traficom alueet"]=(performance.now()-tT)/1000; } say(r.note); if(!depthLayer.getLayers().length) drawDepthLines(r.features,"area");
+      const tT=performance.now(); let r; try { r = await waitNet("Traficom alueet", loadTrafDepth(b)); chk(); } finally { timing["Traficom alueet"]=(performance.now()-tT)/1000; } say(r.note); if(!depthLayer.getLayers().length) drawDepthLines(r.features,"area");
       let used=0, keys=null;
       for (const f of r.features){
         const lo = numProp(f.properties, /drval1|min.*(syv|depth)|(syv|depth).*min/i), hi = numProp(f.properties, /drval2|max.*(syv|depth)|(syv|depth).*max/i);
@@ -3685,7 +3996,7 @@ async function analyze(my){
   const emptyV = cells.filter(c=>c.water && c.depth==null).length;
   if (emptyV && (coastSegs.length>0 || !lakeName) && $("useVelmu").checked){
     prog.label("Haetaan VELMU-syvyysmalli");
-    try { const rv = await loadVelmu(b); chk(); const todo = cells.filter(c=>c.water && c.depth==null);
+    try { const rv = await waitNet("VELMU", loadVelmu(b)); chk(); const todo = cells.filter(c=>c.water && c.depth==null);
       // etumerkki: kumpi etumerkki on yleisempi tyhjien vesiruutujen kohdalla
       let ng=0, ps=0; todo.forEach(c=>{ const [la,lo]=P.inv(c.x,c.y); const v=velmuRaw(rv.grid, la, lo); if (v==null) return; if (v<0) ng++; else ps++; });
       const sign = ng>ps ? -1 : 1; let n=0;
@@ -3700,7 +4011,7 @@ async function analyze(my){
   const emptyWater = cells.filter(c=>c.water && c.depth==null).length;
   if (emptyWater && (coastSegs.length>0 || !lakeName) && $("useEmodnet").checked){
     prog.label("Haetaan EMODnet-syvyysmalli");
-    try { const re = await loadEmodnet(b); chk(); let n=0;
+    try { const re = await waitNet("EMODnet", loadEmodnet(b)); chk(); let n=0;
       cells.forEach(c=>{ if(!c.water || c.depth!=null) return; const [la,lo]=P.inv(c.x,c.y); const d=emodSample(re.grid, la, lo); if (d!=null && d>0){ c.depth=d; c.src="EMODnet-syvyysmalli (karkea, noin 115 m)"; n++; } });
       if (n){ say(`✓ ${re.note}: syvyys ${n} ruudulle, joille muuta aineistoa ei ollut`+(re._cached!=null?" (välimuistista)":"")); if (!depthSrc) depthSrc = "EMODnet-syvyysmalli (karkea, noin 115 m)"; }
       else say("EMODnet: ei syvyyksiä analyysialueella.");
@@ -4025,7 +4336,7 @@ function showCell(c, rank, spOverride){
   html += `<span class="small">Rajoitukset: tarkista <a href="https://kalastusrajoitus.fi/" target="_blank" rel="noopener">kalastusrajoitus.fi</a> (ei rajapintaa; hae kartalta). Sijainti ${llc[0].toFixed(5)}, ${llc[1].toFixed(5)} (N ${Math.round(tm[1])}, E ${Math.round(tm[0])}).</span><br>
     <a href="#" class="favLink" data-lat="${llc[0]}" data-lon="${llc[1]}">Tallenna paikka</a> · <a href="#" class="shareLink" data-lat="${llc[0]}" data-lon="${llc[1]}">Jaa</a> · <a href="#" class="sndLink" data-lat="${llc[0]}" data-lon="${llc[1]}">Lisää syvyysmittaus</a> · <a href="#" class="catchLink" data-lat="${llc[0]}" data-lon="${llc[1]}" data-depth="${c.depth!=null?c.depth.toFixed(1):""}" data-pct="${c.pct!=null?c.pct.toFixed(3):""}" data-sc="${c.sc!=null?c.sc.toFixed(3):""}">Kirjaa saalis tähän</a> · <a href="https://maps.google.com/?q=${llc[0].toFixed(5)},${llc[1].toFixed(5)}" target="_blank" rel="noopener">Google Maps</a><br>
   <span class="small">Kalasta noin ${prof.dmin}–${prof.dmax} m${prof.alt?` tai ${prof.alt[0]}–${prof.alt[1]} m`:""} syvyydessä${c.depth!=null?`, ruudun syvyys noin ${fmt(c.depth,1)} m`:""}. Syvyystieto: ${c.src}${c.sndD!=null && isFinite(c.sndD) ? `, lähin oma luotaus ${fmt(c.sndD)} m` : ""}.</span></div>`;
-  L.popup({maxWidth:280}).setLatLng(grid.P.inv(c.x,c.y)).setContent(html).openOn(map);
+  L.popup({maxWidth:Math.max(180, Math.min(280, innerWidth-90)), autoPanPadding:L.point(10,10)}).setLatLng(grid.P.inv(c.x,c.y)).setContent(html).openOn(map);
 }
 const areaBtn = document.createElement("button");
 areaBtn.className = "p"; areaBtn.textContent = "Analysoi tämä alue";
@@ -4139,6 +4450,34 @@ $("releaseSafe").onchange = () => { saveSettings(); renderConditions(); grid ? r
 $("species2").onchange = () => { saveSettings(); if (grid) renderScores(); };
 $("areaPad").onchange = saveSettings;
 $("showSumChip").onchange = () => { saveSettings(); renderSummary(); };
+$("prefetch").onchange = saveSettings;
+/* Esihaku: kun kartta on pysähtynyt 2,5 s zoomaustasolla 13 tai lähempänä, haetaan samat vesialue- ja syvyysaineistot
+   kuin analyysi hakisi (sama alue), ja ne tallentuvat välimuistiin. Analyysi käyttää niitä suoraan tai odottaa käynnissä
+   olevaa esihakua (INFLIGHT), joten samaa aineistoa ei haeta kahteen kertaan. Säästöt: korkeintaan yksi esihaku 20 s:ssa,
+   ei piilossa olevassa välilehdessä eikä datansäästötilassa; Traficomin merikäyrät vain, jos edellinen analyysi oli merellä. */
+let pfT = null, pfLast = 0, pfBusy = false;
+function prefetchSoon(){ clearTimeout(pfT); pfT = setTimeout(prefetchNow, 2500); }
+async function prefetchNow(){
+  if (!$("prefetch").checked || pfBusy || document.hidden || $("btnAnalyze").disabled || map.getZoom() < 13 || navigator.onLine===false) return;
+  const cn = navigator.connection; if (cn && (cn.saveData || /(^|-)2g$/.test(cn.effectiveType||""))) return;
+  const wait = 20000 - (Date.now()-pfLast); if (wait > 0){ clearTimeout(pfT); pfT = setTimeout(prefetchNow, wait); return; }
+  const pad = parseFloat($("areaPad").value); const pv = padBounds(map.getBounds(), isNaN(pad) ? 0.3 : pad), b = L.latLngBounds([pv.s,pv.w],[pv.n,pv.e]);
+  const key = $("mmlKey").value.trim(), jobs = [];
+  try {
+    if ((await cacheCover("osm4", b, 14*864e5)).missing) jobs.push(["vesialueet", () => loadOSM(b)]);
+    if ($("useSykeDepth").checked && (await cacheCover("syke", b, 30*864e5)).missing) jobs.push(["SYKE", () => loadSykeDepth(b)]);
+    if ($("useMmlDepth").checked && key && (await cacheCover("mml", b, 30*864e5)).missing) jobs.push(["MML", () => loadMmlDepth(b, key)]);
+    if ($("useTrafDepth").checked && grid && grid.isSea && (await cacheCover("trafl2", b, 30*864e5)).missing) jobs.push(["Traficom", () => loadTrafLines(b)]);
+  } catch(e){ return; }
+  const el = $("pfInfo");
+  if (!jobs.length){ if (el) el.textContent = "Näkymän aineistot ovat jo välimuistissa."; return; }
+  pfBusy = true; pfLast = Date.now(); const t = performance.now();
+  if (el) el.textContent = "Esihaetaan: "+jobs.map(j=>j[0]).join(", ")+"…";
+  const res = await Promise.allSettled(jobs.map(j=>j[1]()));
+  pfBusy = false;
+  if (el) el.textContent = `Esihaku ${new Date().toLocaleTimeString("fi-FI",{hour:"2-digit",minute:"2-digit"})}: `+jobs.map((j,k)=>j[0]+(res[k].status==="fulfilled"?" ✓":" ✗")).join(", ")+` (${((performance.now()-t)/1000).toFixed(1)} s).`;
+}
+map.on("moveend", prefetchSoon);
 $("fishMode").onchange = $("castDist").onchange = () => { saveSettings(); if (grid) renderScores(); };
 $("wtemp").onchange = onTimeChange;
 let analyzeOk = false;
